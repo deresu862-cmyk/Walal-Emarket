@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walal Market - Secure Multi-Tenant E-Marketplace</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for robust icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alibaba: {
+                            orange: '#FF6600',
+                            blue: '#1F2937',
+                            light: '#F4F4F4',
+                            accent: '#FF9900'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Roboto', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body class="bg-[#F4F6F8] text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Top Utility Banner (Multi-currency & Multi-language Selector) -->
+    <div class="bg-alibaba-blue text-xs text-gray-300 py-2 px-4 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center space-x-4">
+                <!-- Mini Quick Notifications -->
+                <div class="relative cursor-pointer hover:text-white" onclick="toggleNotificationPanel()">
+                    <i class="fa-regular fa-bell text-sm"></i>
+                    <span class="absolute -top-1.5 -right-1.5 bg-alibaba-orange text-[9px] text-white rounded-full w-3.5 h-3.5 flex items-center justify-center font-bold">3</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <header class="bg-white sticky top-0 z-40 shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <!-- Brand Logo & Top Links displayed next to WM -->
+            <div class="flex items-center justify-between w-full md:w-auto gap-6 flex-shrink-0">
+                <a href="#" onclick="showSection('home')" class="flex items-center space-x-2 flex-shrink-0">
+                    <div class="bg-alibaba-orange text-white p-2 rounded-lg font-black text-lg flex items-center justify-center">
+                        <span class="text-white">WM</span>
+                    </div>
+                    <div>
+                        <span class="text-xl font-black text-alibaba-blue tracking-tight">WALAL</span>
+                        <span class="text-alibaba-orange text-[9px] block -mt-1 font-bold tracking-widest">MARKET</span>
+                    </div>
+                </a>
+
+                <!-- Nav Links immediately next to the Logo (Top Navigation display request) -->
+                <nav id="navLinks" class="hidden md:flex items-center space-x-4 lg:space-x-6 text-xs lg:text-sm font-bold text-gray-700">
+                    <a href="#" onclick="showSection('home')" class="hover:text-alibaba-orange transition duration-150 flex items-center gap-1.5"><i class="fa-solid fa-house"></i> Home</a>
+                    <a href="#" onclick="showSection('marketplace')" class="hover:text-alibaba-orange transition duration-150 flex items-center gap-1.5"><i class="fa-solid fa-store"></i> Marketplace</a>
+                    <a href="#" onclick="showSection('resources')" class="hover:text-alibaba-orange transition duration-150 flex items-center gap-1.5"><i class="fa-solid fa-file-invoice-dollar"></i> Resources</a>
+                    <a href="#" onclick="showSection('dashboard')" class="hover:text-alibaba-orange transition duration-150 flex items-center gap-1.5"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                </nav>
+                
+                <!-- Mobile Navigation Trigger -->
+                <button class="md:hidden text-alibaba-blue focus:outline-none" onclick="toggleMobileMenu()">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Global Unified Search Box (Alibaba Style) -->
+            <div class="flex-1 max-w-md lg:max-w-xl w-full">
+                <div class="flex items-center border-2 border-alibaba-orange rounded-full bg-white overflow-hidden pl-4 pr-1 py-0.5">
+                    <select id="globalSearchCategory" class="text-xs font-semibold text-gray-600 bg-transparent outline-none cursor-pointer border-r border-gray-300 pr-2 mr-2 hidden sm:inline-block">
+                        <option value="all">All Categories</option>
+                        <option value="Property">Property</option>
+                        <option value="Equipment">Equipment</option>
+                        <option value="Services">Services</option>
+                    </select>
+                    <input type="text" id="globalSearchInput" placeholder="What product, equipment, property or service are you looking for today?" class="w-full text-xs text-gray-700 outline-none placeholder-gray-400">
+                    <button onclick="handleGlobalSearch()" class="bg-alibaba-orange hover:bg-[#e05a00] text-white px-4 py-1.5 rounded-full font-bold text-xs transition flex items-center gap-1">
+                        <i class="fa-solid fa-magnifying-glass"></i> <span class="hidden lg:inline">Search</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Authentication Status Button on Desktop Right -->
+            <div class="hidden md:block flex-shrink-0">
+                <button onclick="handleAuthNav()" id="authNavBtn" class="bg-alibaba-blue text-white px-3.5 py-1.5 rounded-lg hover:bg-opacity-90 transition text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-regular fa-user"></i> <span>Sign In / Register</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Navigation -->
+        <div id="mobileDrawer" class="hidden md:hidden bg-white border-t border-gray-200 px-4 py-3 flex flex-col space-y-3">
+            <a href="#" onclick="showSection('home'); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-alibaba-orange text-sm font-semibold"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="#" onclick="showSection('marketplace'); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-alibaba-orange text-sm font-semibold"><i class="fa-solid fa-store"></i> Marketplace</a>
+            <a href="#" onclick="showSection('resources'); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-alibaba-orange text-sm font-semibold"><i class="fa-solid fa-file-invoice-dollar"></i> Resources & Guides</a>
+            <a href="#" onclick="showSection('dashboard'); toggleMobileMenu();" class="block py-2 text-gray-700 hover:text-alibaba-orange text-sm font-semibold"><i class="fa-solid fa-chart-line"></i> Dashboard Console</a>
+            <button onclick="handleAuthNav(); toggleMobileMenu();" id="mobileAuthNavBtn" class="w-full bg-alibaba-blue text-white py-2 rounded-lg hover:bg-opacity-90 font-bold text-xs flex items-center justify-center gap-2">
+                <i class="fa-regular fa-user"></i> <span>Sign In / Register</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Notification Panel Drawer (Absolute Popover) -->
+    <div id="notificationPanel" class="hidden absolute right-4 top-24 bg-white border border-gray-200 shadow-xl rounded-lg w-80 z-50 p-4">
+        <div class="flex justify-between items-center border-b pb-2 mb-2">
+            <span class="font-bold text-alibaba-blue">Notifications</span>
+            <button onclick="toggleNotificationPanel()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3 text-xs max-h-60 overflow-y-auto custom-scrollbar">
+            <div class="p-2 bg-orange-50 border-l-4 border-alibaba-orange rounded">
+                <p class="font-semibold text-gray-800">New Bid Submitted!</p>
+                <p class="text-gray-600 mt-0.5">An agent offered $120,000 for your listed apartment.</p>
+                <span class="text-gray-400 text-[10px]">Just now</span>
+            </div>
+            <div class="p-2 hover:bg-gray-50 rounded border-b border-gray-100">
+                <p class="font-semibold text-gray-800">Verification Approved Badge</p>
+                <p class="text-gray-600 mt-0.5">Your owner profile security identity clearance passed successfully.</p>
+                <span class="text-gray-400 text-[10px]">2 hours ago</span>
+            </div>
+            <div class="p-2 hover:bg-gray-50 rounded">
+                <p class="font-semibold text-gray-800">System Subscription Active</p>
+                <p class="text-gray-600 mt-0.5">"Professional Vendor" membership plan features successfully updated.</p>
+                <span class="text-gray-400 text-[10px]">1 day ago</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Floating Interactive Sticky Chat Box widget (Alibaba Style Bidding Support) -->
+    <div id="floatingChatWidget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <button onclick="toggleChatWidget()" class="bg-alibaba-orange text-white p-4 rounded-full shadow-2xl hover:bg-opacity-95 flex items-center justify-center gap-2 transition duration-200">
+            <i class="fa-solid fa-comments text-xl"></i>
+            <span class="text-sm font-bold pr-1">Negotiate & Chat</span>
+        </button>
+
+        <div id="chatWindow" class="hidden mt-3 w-80 bg-white border border-gray-200 shadow-2xl rounded-2xl overflow-hidden flex flex-col">
+            <div class="bg-alibaba-blue text-white p-3 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></div>
+                    <div>
+                        <p class="font-bold text-xs">Direct Negotiation Box</p>
+                        <p class="text-[10px] text-gray-300">Chat with Owners, Agents & Sellers</p>
+                    </div>
+                </div>
+                <button onclick="toggleChatWidget()" class="text-white hover:text-gray-300"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <!-- Chat history simulated -->
+            <div id="chatHistory" class="p-3 text-xs space-y-2 h-48 overflow-y-auto custom-scrollbar bg-gray-50 flex flex-col">
+                <div class="text-center text-gray-400 my-1 text-[10px]">This is an encrypted secure checkout and pricing negotiation channel.</div>
+                <div class="bg-white p-2 rounded border max-w-[80%]">
+                    <p class="font-bold text-alibaba-orange">Walal Assistant</p>
+                    <p class="text-gray-700">Hello! Type the product name and ask for a quotation, book a demo, or submit a custom bid instantly.</p>
+                </div>
+            </div>
+            <!-- Quick actions inside chat for custom order processes -->
+            <div class="bg-orange-50 p-2 border-t border-b border-orange-100 flex gap-2 overflow-x-auto custom-scrollbar">
+                <button onclick="quickBid()" class="flex-none bg-alibaba-orange text-white text-[10px] px-2 py-1 rounded hover:bg-opacity-95 font-semibold">Make Bid Offer</button>
+                <button onclick="quickQuotation()" class="flex-none bg-alibaba-blue text-white text-[10px] px-2 py-1 rounded hover:bg-opacity-95 font-semibold">Request Quotation</button>
+                <button onclick="quickRent()" class="flex-none bg-blue-600 text-white text-[10px] px-2 py-1 rounded hover:bg-opacity-95 font-semibold">Book Rental</button>
+            </div>
+            <!-- Chat input area -->
+            <div class="p-2 bg-white flex items-center border-t border-gray-100">
+                <input type="text" id="chatInput" placeholder="Message or pitch custom price..." class="w-full text-xs p-2 border border-gray-200 rounded outline-none focus:border-alibaba-orange" onkeydown="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()" class="text-alibaba-orange px-2 hover:text-opacity-80"><i class="fa-solid fa-paper-plane text-base"></i></button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= MAIN ROUTED CONTENT BLOCKS ================= -->
+    <main class="flex-grow">
+
+        <!-- SECTION 1: HOME PAGE (Hero & Collapsible Details) -->
+        <section id="section-home" class="transition-all duration-300">
+            <!-- Hero Banner Section -->
+            <div class="relative bg-gradient-to-r from-alibaba-blue to-slate-800 text-white overflow-hidden py-16 md:py-24">
+                <div class="absolute inset-0 bg-cover bg-center opacity-10" style="background-image: url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1500&q=80');"></div>
+                <div class="max-w-7xl mx-auto px-4 relative z-10 flex flex-col md:flex-row items-center gap-12">
+                    <div class="flex-1 space-y-6">
+                        <span class="bg-alibaba-orange text-white text-xs px-3 py-1.5 rounded-full uppercase tracking-wider font-extrabold shadow-sm"><i class="fa-solid fa-shield-cat"></i> Secured Multi-Tenant Gateway</span>
+                        <h1 class="text-4xl md:text-6xl font-black tracking-tight leading-none text-white">
+                            The Secure Gateway <br>to Global <span class="text-alibaba-orange">Assets & Equipment</span>
+                        </h1>
+                        <p class="text-base md:text-lg text-gray-300 max-w-xl">
+                            Walal Market is an elite cloud-enabled digital portal simplifying multi-tiered transaction services—connecting verified buyers, trusted brokers, enterprise suppliers, and expert project services.
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <button onclick="showSection('marketplace')" class="bg-alibaba-orange hover:bg-opacity-95 text-white font-extrabold text-sm px-8 py-3.5 rounded-lg shadow-lg hover:-translate-y-0.5 transition duration-200 flex items-center gap-2">
+                                <i class="fa-solid fa-store"></i> Explore Marketplace
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-gray-700/60 max-w-md">
+                            <div>
+                                <span class="block text-xl font-black text-alibaba-orange">250+</span>
+                                <span class="text-xs text-gray-400">Verified Equipment</span>
+                            </div>
+                            <div>
+                                <span class="block text-xl font-black text-alibaba-orange">1,400+</span>
+                                <span class="text-xs text-gray-400">Listed Properties</span>
+                            </div>
+                            <div>
+                                <span class="block text-xl font-black text-alibaba-orange">24/7</span>
+                                <span class="text-xs text-gray-400">Escrow Assurance</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right interactive Card showing Alibaba Style active product ticker -->
+                    <div class="flex-none w-full md:w-[420px] bg-white rounded-2xl p-6 text-gray-800 shadow-2xl relative overflow-hidden border border-gray-100">
+                        <div class="absolute top-0 right-0 bg-alibaba-orange text-white text-xs px-3 py-1 rounded-bl-xl font-bold uppercase">Featured Asset</div>
+                        <h3 class="font-black text-xl text-alibaba-blue tracking-tight mb-1">Caterpillar 320D Excavator</h3>
+                        <p class="text-xs text-alibaba-orange font-bold mb-4 flex items-center gap-1"><i class="fa-solid fa-certificate"></i> Verified Machinery</p>
+                        <div class="relative rounded-lg overflow-hidden h-44 bg-gray-100 mb-4">
+                            <img src="https://images.unsplash.com/photo-1579829366248-204fe8413f31?auto=format&fit=crop&w=600&q=80" alt="Excavator Asset" class="object-cover w-full h-full">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-xs border-b pb-4 mb-4">
+                            <div>
+                                <span class="text-gray-400 block">Manufacturer:</span>
+                                <span class="font-semibold text-gray-800">CAT USA Corp</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block">Location:</span>
+                                <span class="font-semibold text-gray-800">Addis Ababa, ET</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block">Pricing Format:</span>
+                                <span class="font-bold text-alibaba-orange">Bid & Quote Support</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-400 block">Warranty Period:</span>
+                                <span class="font-semibold text-gray-800">12 Months</span>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="viewAssetDetails(2)" class="flex-1 bg-alibaba-blue text-white text-xs py-2.5 rounded hover:bg-opacity-95 font-bold transition">Instant Negotiation</button>
+                            <button onclick="requestQuotationDirect('Caterpillar Heavy Duty Excavator 320D')" class="flex-1 bg-alibaba-orange text-white text-xs py-2.5 rounded hover:bg-opacity-95 font-bold transition">Get Quotation</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLLAPSIBLE ENTERPRISE SECTIONS -->
+            <div class="max-w-7xl mx-auto px-4 py-12">
+                <h2 class="text-center text-3xl font-black text-alibaba-blue mb-2 tracking-tight">Enterprise Identity & Mechanics</h2>
+                <p class="text-center text-gray-500 mb-8 max-w-xl mx-auto">Explore the operational structure, revenue model options, and corporate framework driving the Walal ecosystem.</p>
+                
+                <div class="space-y-4">
+                    <!-- Collapse Item 1: Vision & Mission -->
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleCollapse('collapse-vision')" class="w-full text-left px-6 py-5 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition duration-150">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-eye text-alibaba-orange text-lg"></i>
+                                <span class="font-black text-lg text-alibaba-blue">Vision, Mission & Corporate Statement</span>
+                            </span>
+                            <i id="icon-collapse-vision" class="fa-solid fa-chevron-down text-gray-500 transition-transform"></i>
+                        </button>
+                        <div id="collapse-vision" class="hidden px-6 py-6 border-t border-gray-200 space-y-4 text-sm text-gray-600">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="p-4 bg-orange-50/50 rounded-xl border border-orange-100">
+                                    <h4 class="font-black text-alibaba-orange text-base mb-2 flex items-center gap-2"><i class="fa-solid fa-compass"></i> Our Vision</h4>
+                                    <p class="leading-relaxed">To become the world's most globally trusted, intelligent, multi-tenant digital marketplace for assets, heavy equipment, premium properties, and professional engineering services.</p>
+                                </div>
+                                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                    <h4 class="font-black text-alibaba-blue text-base mb-2 flex items-center gap-2"><i class="fa-solid fa-bullseye"></i> Our Mission</h4>
+                                    <p class="leading-relaxed">To provide a secure, ultra-transparent, smart-matching platform configured to simplify complex transactions—streamlining hiring, selling, renting, bidding, and contract operations for valuable global inventory assets.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapse Item 2: Core Business Objectives -->
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleCollapse('collapse-objectives')" class="w-full text-left px-6 py-5 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition duration-150">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-bullseye text-alibaba-orange text-lg"></i>
+                                <span class="font-black text-lg text-alibaba-blue">Strategic Business Objectives</span>
+                            </span>
+                            <i id="icon-collapse-objectives" class="fa-solid fa-chevron-down text-gray-500 transition-transform"></i>
+                        </button>
+                        <div id="collapse-objectives" class="hidden px-6 py-6 border-t border-gray-200 text-sm">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div class="border p-4 rounded-lg bg-white shadow-xs">
+                                    <h5 class="font-extrabold text-alibaba-blue mb-1">1. Digitalize Asset Trading</h5>
+                                    <p class="text-xs text-gray-500">Migrate complex machine transactions to transparent, digital ledger structures.</p>
+                                </div>
+                                <div class="border p-4 rounded-lg bg-white shadow-xs">
+                                    <h5 class="font-extrabold text-alibaba-blue mb-1">2. Support SMEs & Enterprises</h5>
+                                    <p class="text-xs text-gray-500">Enable local businesses to acquire heavy equipment through customized multi-currency financing.</p>
+                                </div>
+                                <div class="border p-4 rounded-lg bg-white shadow-xs">
+                                    <h5 class="font-extrabold text-alibaba-blue mb-1">3. Live Online Bidding & Quotes</h5>
+                                    <p class="text-xs text-gray-500">Automate real-time quotation requests (RFQ) and multi-vendor auction processes.</p>
+                                </div>
+                                <div class="border p-4 rounded-lg bg-white shadow-xs">
+                                    <h5 class="font-extrabold text-alibaba-blue mb-1">4. Secure Global Escrow</h5>
+                                    <p class="text-xs text-gray-500">Prevent listing fraud via state-issued identity and corporate audits.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapse Item 3: Sustainable Revenue & Platform Monetization Model -->
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleCollapse('collapse-revenue')" class="w-full text-left px-6 py-5 flex justify-between items-center bg-gray-50 hover:bg-gray-100 transition duration-150">
+                            <span class="flex items-center gap-3">
+                                <i class="fa-solid fa-wallet text-alibaba-orange text-lg"></i>
+                                <span class="font-black text-lg text-alibaba-blue">Multi-Stream Platform Revenue Model</span>
+                            </span>
+                            <i id="icon-collapse-revenue" class="fa-solid fa-chevron-down text-gray-500 transition-transform"></i>
+                        </button>
+                        <div id="collapse-revenue" class="hidden px-6 py-6 border-t border-gray-200 text-sm">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="p-5 border rounded-xl bg-orange-50/20 border-orange-100">
+                                    <h4 class="font-bold text-alibaba-orange text-base mb-3"><i class="fa-solid fa-tags"></i> Listing & Subscription Fees</h4>
+                                    <ul class="space-y-2 text-xs text-gray-600">
+                                        <li>• <strong>Vendor Subscriptions:</strong> Free, Basic, Professional, and Enterprise plans.</li>
+                                        <li>• <strong>Premium Placements:</strong> Charging for top-tier search visibility and badge displays.</li>
+                                        <li>• <strong>Featured Listing Packages:</strong> Daily/Weekly promotion for machinery & houses.</li>
+                                    </ul>
+                                </div>
+                                <div class="p-5 border rounded-xl bg-slate-50 border-slate-200">
+                                    <h4 class="font-bold text-alibaba-blue text-base mb-3"><i class="fa-solid fa-percent"></i> Commissions & Bookings</h4>
+                                    <ul class="space-y-2 text-xs text-gray-600">
+                                        <li>• <strong>Transaction Cut:</strong> 1-3% commission on wholesale product agreements.</li>
+                                        <li>• <strong>Equipment Rental Cut:</strong> 5% processing fees for machinery hire bookings.</li>
+                                        <li>• <strong>Escrow Commission:</strong> Safe, low-risk percentage fee on verified asset escrow clearances.</li>
+                                    </ul>
+                                </div>
+                                <div class="p-5 border rounded-xl bg-white border-gray-200">
+                                    <h4 class="font-bold text-alibaba-blue text-base mb-3"><i class="fa-solid fa-chart-line"></i> Ad networks & Data API License</h4>
+                                    <ul class="space-y-2 text-xs text-gray-600">
+                                        <li>• <strong>Targeted Display Ads:</strong> Tailored specifically for equipment manufacturers.</li>
+                                        <li>• <strong>Insight API Licensing:</strong> Premium analytical dashboard memberships for investors.</li>
+                                        <li>• <strong>Direct Lead Generation:</strong> Charging service partners for verified construction leads.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 2: THE IMMERSIVE MARKETPLACE PAGE -->
+        <section id="section-marketplace" class="hidden max-w-7xl mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Left Sidebar: Collapsible Advanced Search -->
+                <aside class="w-full md:w-64 lg:w-72 flex-none bg-white rounded-xl shadow-sm border border-gray-200 p-5 self-start">
+                    <div class="flex justify-between items-center mb-4 pb-2 border-b">
+                        <span class="font-black text-alibaba-blue tracking-tight uppercase flex items-center gap-1"><i class="fa-solid fa-sliders"></i> Filters</span>
+                        <button onclick="resetFilters()" class="text-xs text-alibaba-orange hover:underline font-bold">Clear All</button>
+                    </div>
+
+                    <!-- Category Collapse Selector -->
+                    <div class="mb-5 border-b pb-4">
+                        <button onclick="toggleCollapse('filter-sec-cat')" class="w-full flex justify-between items-center text-xs font-black uppercase text-gray-700 tracking-wider mb-2">
+                            <span>Asset Categories</span>
+                            <i id="icon-filter-sec-cat" class="fa-solid fa-chevron-up"></i>
+                        </button>
+                        <div id="filter-sec-cat" class="space-y-2 mt-2">
+                            <label class="flex items-center space-x-2 text-sm text-gray-600 hover:text-alibaba-orange cursor-pointer">
+                                <input type="radio" name="filterCategory" value="all" checked onchange="applyFilters()" class="text-alibaba-orange focus:ring-alibaba-orange">
+                                <span>All Categories</span>
+                            </label>
+                            <label class="flex items-center space-x-2 text-sm text-gray-600 hover:text-alibaba-orange cursor-pointer">
+                                <input type="radio" name="filterCategory" value="Property" onchange="applyFilters()" class="text-alibaba-orange focus:ring-alibaba-orange">
+                                <span>Property</span>
+                            </label>
+                            <label class="flex items-center space-x-2 text-sm text-gray-600 hover:text-alibaba-orange cursor-pointer">
+                                <input type="radio" name="filterCategory" value="Equipment" onchange="applyFilters()" class="text-alibaba-orange focus:ring-alibaba-orange">
+                                <span>Heavy Equipment</span>
+                            </label>
+                            <label class="flex items-center space-x-2 text-sm text-gray-600 hover:text-alibaba-orange cursor-pointer">
+                                <input type="radio" name="filterCategory" value="Services" onchange="applyFilters()" class="text-alibaba-orange focus:ring-alibaba-orange">
+                                <span>Professional Services</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Property Specific Options (Dynamic) -->
+                    <div class="mb-5 border-b pb-4">
+                        <button onclick="toggleCollapse('filter-sec-property')" class="w-full flex justify-between items-center text-xs font-black uppercase text-gray-700 tracking-wider mb-2">
+                            <span>Property Fields</span>
+                            <i id="icon-filter-sec-property" class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div id="filter-sec-property" class="hidden space-y-2 mt-2 text-xs">
+                            <label class="block text-gray-500">Property Type</label>
+                            <select id="propertyTypeSelect" onchange="applyFilters()" class="w-full border rounded p-1 text-xs outline-none bg-gray-50 cursor-pointer">
+                                <option value="">Any Type</option>
+                                <option value="Villa">Villa</option>
+                                <option value="Apartment">Apartment</option>
+                                <option value="Warehouse">Warehouse</option>
+                                <option value="Condominium">Condominium</option>
+                            </select>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <div>
+                                    <label class="block text-gray-500">Bedrooms</label>
+                                    <select id="bedroomSelect" onchange="applyFilters()" class="w-full border rounded p-1 text-xs outline-none bg-gray-50 cursor-pointer">
+                                        <option value="">Any</option>
+                                        <option value="1">1+</option>
+                                        <option value="2">2+</option>
+                                        <option value="3">3+</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-500">Bathrooms</label>
+                                    <select id="bathroomSelect" onchange="applyFilters()" class="w-full border rounded p-1 text-xs outline-none bg-gray-50 cursor-pointer">
+                                        <option value="">Any</option>
+                                        <option value="1">1+</option>
+                                        <option value="2">2+</option>
+                                        <option value="3">3+</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Machinery Specific Options (Dynamic) -->
+                    <div class="mb-5 border-b pb-4">
+                        <button onclick="toggleCollapse('filter-sec-machinery')" class="w-full flex justify-between items-center text-xs font-black uppercase text-gray-700 tracking-wider mb-2">
+                            <span>Equipment Specs</span>
+                            <i id="icon-filter-sec-machinery" class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div id="filter-sec-machinery" class="hidden space-y-2 mt-2 text-xs">
+                            <label class="block text-gray-500">Machine Category</label>
+                            <select id="machineTypeSelect" onchange="applyFilters()" class="w-full border rounded p-1 text-xs outline-none bg-gray-50 cursor-pointer">
+                                <option value="">Any Machinery</option>
+                                <option value="Excavator">Excavator</option>
+                                <option value="Tractor">Tractor</option>
+                                <option value="Spare Part">Spare Parts</option>
+                            </select>
+                            <div class="mt-2">
+                                <label class="block text-gray-500">Condition</label>
+                                <select id="machineryCondition" onchange="applyFilters()" class="w-full border rounded p-1 text-xs outline-none bg-gray-50 cursor-pointer">
+                                    <option value="">Any Condition</option>
+                                    <option value="Brand New">Brand New</option>
+                                    <option value="Lightly Used">Lightly Used</option>
+                                    <option value="Refurbished">Refurbished</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Range Selector -->
+                    <div class="mb-5 pb-4">
+                        <button onclick="toggleCollapse('filter-sec-price')" class="w-full flex justify-between items-center text-xs font-black uppercase text-gray-700 tracking-wider mb-2">
+                            <span>Price Range</span>
+                            <i id="icon-filter-sec-price" class="fa-solid fa-chevron-up"></i>
+                        </button>
+                        <div id="filter-sec-price" class="space-y-2 mt-2 text-xs">
+                            <div class="flex items-center space-x-2">
+                                <input type="number" id="minPriceInput" placeholder="Min" class="w-full border rounded p-1.5 text-xs text-center outline-none">
+                                <span class="text-gray-400">to</span>
+                                <input type="number" id="maxPriceInput" placeholder="Max" class="w-full border rounded p-1.5 text-xs text-center outline-none">
+                            </div>
+                            <button onclick="applyFilters()" class="w-full mt-2 bg-alibaba-blue text-white text-xs py-2 rounded font-bold hover:bg-opacity-95 transition">Apply Custom Range</button>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Right Side: Product/Service List & Grid Container -->
+                <div class="flex-1">
+                    <!-- Grid controls and sorting -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-3 mb-6">
+                        <div>
+                            <p class="text-sm text-gray-500 font-medium">Showing <span id="itemCountDisplay" class="font-bold text-alibaba-orange">8</span> matching investment-ready asset offers</p>
+                        </div>
+                        <div class="flex items-center space-x-4 text-xs">
+                            <span class="text-gray-400">Sort By:</span>
+                            <select id="sortingSelector" onchange="handleSorting()" class="border rounded px-2 py-1 bg-white focus:outline-none focus:border-alibaba-orange cursor-pointer">
+                                <option value="featured">Featured / Verified First</option>
+                                <option value="low-high">Price: Low to High</option>
+                                <option value="high-low">Price: High to Low</option>
+                            </select>
+                            <div class="border rounded flex items-center bg-gray-100 overflow-hidden">
+                                <button onclick="setMarketplaceLayout('grid')" id="layout-grid-btn" class="p-2 text-alibaba-orange bg-white border-r"><i class="fa-solid fa-table-cells-large"></i></button>
+                                <button onclick="setMarketplaceLayout('list')" id="layout-list-btn" class="p-2 text-gray-400 hover:text-alibaba-blue"><i class="fa-solid fa-list"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Loop Target Box -->
+                    <div id="marketplaceListingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Dynamic items injected here via javascript on execution -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 3: RESOURCES, GUIDES & DOWNLOADS -->
+        <section id="section-resources" class="hidden max-w-7xl mx-auto px-4 py-12">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-black text-alibaba-blue tracking-tight">E-Marketplace Resources & Guides</h2>
+                <p class="text-gray-500 text-sm mt-1">Acquire verified whitepapers, blueprints, import templates, and transaction checklist documents.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Guide Block 1 -->
+                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col justify-between">
+                    <div class="p-6">
+                        <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Property Buying Guide</span>
+                        <h4 class="font-bold text-alibaba-blue text-lg mt-3 mb-2">Escrow Agreement & Title Cleansing Framework</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed">A step-by-step master checklist outlining the local and international laws governing safe property titles, deed changes, and payment milestones holding schedules.</p>
+                    </div>
+                    <div class="p-6 bg-gray-50 border-t flex justify-between items-center">
+                        <span class="text-xs text-gray-400"><i class="fa-regular fa-file-pdf"></i> PDF • 4.2 MB</span>
+                        <button onclick="simulateDownload('Property_Escrow_Framework.pdf')" class="text-alibaba-orange hover:text-[#e05a00] font-bold text-xs flex items-center gap-1">
+                            <i class="fa-solid fa-download"></i> Download File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guide Block 2 -->
+                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col justify-between">
+                    <div class="p-6">
+                        <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Heavy Machinery</span>
+                        <h4 class="font-bold text-alibaba-blue text-lg mt-3 mb-2">Technical Equipment Inspection Template</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed">Official standardized mechanical report template used by licensed surveyors on Walal Market to assess hydraulic pressure, engine hours, and undercarriage wear.</p>
+                    </div>
+                    <div class="p-6 bg-gray-50 border-t flex justify-between items-center">
+                        <span class="text-xs text-gray-400"><i class="fa-regular fa-file-excel"></i> XLSX • 1.8 MB</span>
+                        <button onclick="simulateDownload('Equipment_Inspection_Report.xlsx')" class="text-alibaba-orange hover:text-[#e05a00] font-bold text-xs flex items-center gap-1">
+                            <i class="fa-solid fa-download"></i> Download Template
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guide Block 3 -->
+                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col justify-between">
+                    <div class="p-6">
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">B2B Workflow</span>
+                        <h4 class="font-bold text-alibaba-blue text-lg mt-3 mb-2">Multi-Tenant Vendor SLA Blueprint</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed">Standard Service Level Agreement (SLA) template designed to protect sub-contractors, logistics teams, agents and corporate developers transacting across multi-tenant layers.</p>
+                    </div>
+                    <div class="p-6 bg-gray-50 border-t flex justify-between items-center">
+                        <span class="text-xs text-gray-400"><i class="fa-regular fa-file-word"></i> DOCX • 2.1 MB</span>
+                        <button onclick="simulateDownload('MultiTenant_SLA_Blueprint.docx')" class="text-alibaba-orange hover:text-[#e05a00] font-bold text-xs flex items-center gap-1">
+                            <i class="fa-solid fa-download"></i> Download Draft
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Document Upload Area for Users -->
+            <div class="mt-12 bg-alibaba-blue rounded-2xl p-8 text-white flex flex-col lg:flex-row justify-between items-center gap-6">
+                <div>
+                    <h3 class="font-black text-xl mb-1">Submit Your Certification Documents</h3>
+                    <p class="text-xs text-gray-300 max-w-lg">Are you a verified Owner, Agent, or Corporate Inspector? Upload machine checks, property deeds, or professional credentials to access exclusive high-value quotation permissions.</p>
+                </div>
+                <div class="flex-none bg-white/10 p-6 rounded-xl border border-white/20 text-center w-full lg:w-96">
+                    <div class="border-2 border-dashed border-white/30 rounded-lg p-6 hover:bg-white/5 cursor-pointer transition" onclick="document.getElementById('fileUploadInput').click()">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-alibaba-orange mb-2"></i>
+                        <p class="text-xs font-bold text-white">Click or Drag Documents Here</p>
+                        <p class="text-[10px] text-gray-400 mt-1">Accepted: PDF, PNG, JPG (Max 15MB)</p>
+                    </div>
+                    <input type="file" id="fileUploadInput" class="hidden" onchange="handleUserDocUpload(event)">
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 4: SYSTEM REGISTRATION & IDENTITY DEEPLINK (Unified Auth & Multi-Tenant Role Switcher) -->
+        <section id="section-auth" class="hidden max-w-7xl mx-auto px-4 py-12">
+            <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                <div class="bg-alibaba-blue text-white p-6 text-center">
+                    <h3 class="font-black text-xl">Identity Verification Desk</h3>
+                    <p class="text-xs text-gray-300 mt-1">Select account type and complete verification for secure transacting.</p>
+                </div>
+
+                <!-- Custom Authentication tab picker -->
+                <div class="flex border-b">
+                    <button onclick="setAuthTab('signin')" id="tab-auth-signin" class="flex-1 py-3 text-sm font-bold text-alibaba-orange border-b-2 border-alibaba-orange">Sign In</button>
+                    <button onclick="setAuthTab('register')" id="tab-auth-register" class="flex-1 py-3 text-sm font-bold text-gray-400 hover:text-alibaba-blue">Create Account</button>
+                </div>
+
+                <div class="p-6">
+                    <!-- Standard Forms simulation -->
+                    <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                        <div id="roleSelectionGroup" class="hidden">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Select Multi-Tenant Persona</label>
+                            <select id="authRoleInput" class="w-full border rounded-lg p-2.5 text-xs bg-gray-50 outline-none focus:border-alibaba-orange">
+                                <option value="Buyer">Buyer (Negotiates, Searches, Purchases)</option>
+                                <option value="Owner">Owner (Manages company, listings, analytics)</option>
+                                <option value="Agent">Agent / Broker (Earns commissions, negotiates)</option>
+                                <option value="Admin">Platform System Administrator</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email / Phone Identifier</label>
+                            <input type="text" id="authEmailInput" placeholder="Enter verified email or mobile number" required class="w-full border rounded-lg p-2.5 text-xs outline-none focus:border-alibaba-orange">
+                        </div>
+
+                        <div id="passwordFieldGroup">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Account Secure Password</label>
+                            <input type="password" id="authPasswordInput" placeholder="••••••••" required class="w-full border rounded-lg p-2.5 text-xs outline-none focus:border-alibaba-orange">
+                            <div class="text-right mt-1">
+                                <a href="#" onclick="triggerPasswordRecovery()" class="text-[10px] text-alibaba-orange hover:underline font-semibold">Forgot Secure Password?</a>
+                            </div>
+                        </div>
+
+                        <!-- OTP Trigger (Required for Walal high security protocols) -->
+                        <div id="otpFieldGroup" class="hidden">
+                            <label class="block text-xs font-bold text-gray-500 uppercase mb-1 flex justify-between">
+                                <span>SMS / Authenticator OTP</span>
+                                <span class="text-alibaba-orange animate-pulse">Required Verification Code Sent</span>
+                            </label>
+                            <input type="text" id="authOtpInput" placeholder="Enter 6-digit OTP code" class="w-full border rounded-lg p-2.5 text-xs outline-none focus:border-alibaba-orange tracking-widest text-center">
+                        </div>
+
+                        <button type="submit" id="authSubmitButtonText" class="w-full bg-alibaba-orange hover:bg-opacity-95 text-white py-3 rounded-lg font-bold text-xs tracking-wider uppercase transition">Confirm Secure Sign In</button>
+                    </form>
+
+                    <!-- Alternative Verification Methods -->
+                    <div class="mt-6 border-t pt-4 text-center">
+                        <p class="text-[10px] text-gray-400 uppercase tracking-widest mb-3 font-semibold">Or Authenticate Via</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="simulateThirdPartyAuth('Google')" class="border p-2 rounded-lg hover:bg-gray-50 text-xs text-gray-600 flex items-center justify-center gap-1">
+                                <i class="fa-brands fa-google text-red-500"></i> Google LogIn
+                            </button>
+                            <button onclick="simulateThirdPartyAuth('OTP Code')" class="border p-2 rounded-lg hover:bg-gray-50 text-xs text-gray-600 flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-key text-amber-500"></i> Direct OTP SMS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 5: WORKFLOW PROCESS FLOWSHEET -->
+        <section id="section-workflow" class="hidden max-w-7xl mx-auto px-4 py-12">
+            <div class="text-center mb-10">
+                <span class="text-alibaba-orange font-extrabold uppercase text-xs tracking-widest block mb-1">Interactive Mechanics</span>
+                <h2 class="text-3xl font-black text-alibaba-blue tracking-tight">Walal Secure Trade Workflows</h2>
+                <p class="text-gray-500 text-sm mt-1">Trace the exact secure path an asset follows from owner onboarding up to successful delivery fulfillment.</p>
+            </div>
+
+            <!-- Grid Layout of Workflow processes -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Owner/Seller Onboarding Path -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="font-black text-alibaba-blue text-lg mb-6 flex items-center gap-2"><i class="fa-solid fa-address-card text-alibaba-orange"></i> 1. Product Owner & Agent Workflow</h3>
+                    <div class="space-y-4">
+                        <!-- Step 1 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-orange/10 text-alibaba-orange font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">01</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Self Registration</h4>
+                                <p class="text-xs text-gray-500">Provide personal details, business licenses, or tax/broker ID certificates.</p>
+                            </div>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-orange/10 text-alibaba-orange font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">02</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Identity Verification Clearances</h4>
+                                <p class="text-xs text-gray-500">System admin audits the documentation, issuing a visible green badge.</p>
+                            </div>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-orange/10 text-alibaba-orange font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">03</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Sub-Company Setup & Subs</h4>
+                                <p class="text-xs text-gray-500">Configure company metadata, select enterprise billing subscription tiers.</p>
+                            </div>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-orange/10 text-alibaba-orange font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">04</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Submit Machinery / Property Listings</h4>
+                                <p class="text-xs text-gray-500">Upload technical reports, structural diagrams, ownership documents and photos.</p>
+                            </div>
+                        </div>
+                        <!-- Step 5 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-orange/10 text-alibaba-orange font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">05</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Admin Review & Global Publish</h4>
+                                <p class="text-xs text-gray-500">The listing passes safety checks and instantly loads into the public grid.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buyer Order Processing Workflow -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="font-black text-alibaba-blue text-lg mb-6 flex items-center gap-2"><i class="fa-solid fa-basket-shopping text-alibaba-orange"></i> 2. Buyer Activity Order Process</h3>
+                    <div class="space-y-4">
+                        <!-- Step 1 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-blue/10 text-alibaba-blue font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">01</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Global Asset Search</h4>
+                                <p class="text-xs text-gray-500">Buyer executes keyword searches and applies region, model, and year filters.</p>
+                            </div>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-blue/10 text-alibaba-blue font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">02</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Inquire, Chat & Live Negotiation</h4>
+                                <p class="text-xs text-gray-500">Direct instant messaging on platform connects agent, buyer and seller securely.</p>
+                            </div>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-blue/10 text-alibaba-blue font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">03</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Official Quotation & RFQ Output</h4>
+                                <p class="text-xs text-gray-500">Seller posts automated legal pricing bids detailing shipping rules and warranties.</p>
+                            </div>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-blue/10 text-alibaba-blue font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">04</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Secure Payment holding in Escrow</h4>
+                                <p class="text-xs text-gray-500">Walal Market locks the funds under compliance until the machinery is verified.</p>
+                            </div>
+                        </div>
+                        <!-- Step 5 -->
+                        <div class="flex items-start gap-4">
+                            <div class="bg-alibaba-blue/10 text-alibaba-blue font-black w-8 h-8 rounded-full flex items-center justify-center flex-none">05</div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-alibaba-blue">Release & Final Review Ledger</h4>
+                                <p class="text-xs text-gray-500">Owner tracks delivery, buyer approves arrival, funds unlock, and ratings are logged.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SECTION 6: THE MULTI-TENANT SIMULATED INTERACTIVE DASHBOARD -->
+        <section id="section-dashboard" class="hidden max-w-7xl mx-auto px-4 py-8">
+            <!-- Dashboard Top Meta -->
+            <div class="bg-white rounded-2xl border p-6 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-black text-alibaba-blue flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-alibaba-orange"></i> Walal Console Center
+                    </h2>
+                    <p class="text-xs text-gray-500">Current Logged Persona: <strong id="dashboardActiveRoleText" class="text-alibaba-orange uppercase">BUYER</strong> • Identity Status: <span class="bg-green-100 text-green-800 px-1.5 py-0.5 rounded text-[10px] font-bold"><i class="fa-solid fa-check"></i> VERIFIED PLATFORM TENANT</span></p>
+                </div>
+                <!-- Interactive Selector allowing testing of multiple landlord/tenant options -->
+                <div class="bg-gray-100 p-1.5 rounded-lg border flex flex-wrap gap-1 text-xs">
+                    <button onclick="switchDashboardPersona('Buyer')" id="role-btn-Buyer" class="px-3 py-1.5 rounded font-extrabold transition bg-white text-alibaba-blue shadow-xs">Buyer</button>
+                    <button onclick="switchDashboardPersona('Owner')" id="role-btn-Owner" class="px-3 py-1.5 rounded font-extrabold transition text-gray-500">Company Owner</button>
+                    <button onclick="switchDashboardPersona('Agent')" id="role-btn-Agent" class="px-3 py-1.5 rounded font-extrabold transition text-gray-500">Broker Agent</button>
+                    <button onclick="switchDashboardPersona('Admin')" id="role-btn-Admin" class="px-3 py-1.5 rounded font-extrabold transition text-gray-500">Admin Control</button>
+                </div>
+            </div>
+
+            <!-- ================= BUYER PERSPECTIVE VIEW ================= -->
+            <div id="perspective-Buyer" class="space-y-6">
+                <!-- Buyer Analytics row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Saved Searches</span>
+                            <span class="text-2xl font-black text-alibaba-blue">4 Active</span>
+                        </div>
+                        <i class="fa-solid fa-heart text-red-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Active Inquiries</span>
+                            <span class="text-2xl font-black text-alibaba-blue">12 Pending</span>
+                        </div>
+                        <i class="fa-solid fa-comments text-alibaba-orange text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Escrow Held</span>
+                            <span class="text-2xl font-black text-alibaba-blue">$48,500</span>
+                        </div>
+                        <i class="fa-solid fa-vault text-blue-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Orders Completed</span>
+                            <span class="text-2xl font-black text-alibaba-blue">18 Goods</span>
+                        </div>
+                        <i class="fa-solid fa-box text-green-500 text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Buyer Orders & Activity Log -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6 shadow-xs">
+                        <h3 class="font-black text-alibaba-blue text-sm mb-4">Your Negotiated RFQ Proposals & Bids</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 border-b">
+                                        <th class="p-3 text-gray-500">Asset Title</th>
+                                        <th class="p-3 text-gray-500">Proposed Price</th>
+                                        <th class="p-3 text-gray-500">Negotiation Status</th>
+                                        <th class="p-3 text-gray-500">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b">
+                                        <td class="p-3 font-semibold text-gray-800">Premium Luxury Condominium Suite 3B</td>
+                                        <td class="p-3 font-bold text-alibaba-blue">$145,000</td>
+                                        <td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px]">Awaiting Owner Counter</span></td>
+                                        <td class="p-3"><button class="text-alibaba-orange font-bold hover:underline" onclick="toggleChatWidget('Premium Luxury Condominium Suite 3B')">Chat Agent</button></td>
+                                    </tr>
+                                    <tr class="border-b">
+                                        <td class="p-3 font-semibold text-gray-800">John Deere Utility Tractor 5075E</td>
+                                        <td class="p-3 font-bold text-alibaba-blue">$28,500</td>
+                                        <td class="p-3"><span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px]">Quotation Approved</span></td>
+                                        <td class="p-3"><button class="text-alibaba-orange font-bold hover:underline" onclick="simulatePaymentFlow('John Deere Utility Tractor 5075E', 28500)">Checkout Escrow</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-gray-800">Deep Drilling Mining Pump</td>
+                                        <td class="p-3 font-bold text-alibaba-blue">$65,000</td>
+                                        <td class="p-3"><span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px]">Canceled</span></td>
+                                        <td class="p-3"><button class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-trash"></i></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-xs">
+                        <h3 class="font-black text-alibaba-blue text-sm mb-4">Saved Locations & MAP Integration</h3>
+                        <div class="rounded-xl overflow-hidden bg-gray-200 h-44 flex items-center justify-center relative">
+                            <div class="absolute inset-0 bg-cover bg-center bg-gray-300" style="background-image: url('https://placehold.co/400x300/e2e8f0/475569?text=GPS+Map+Service+Active');"></div>
+                            <span class="relative z-10 bg-alibaba-blue/90 text-white text-[10px] px-3 py-1.5 rounded-full font-bold shadow-md flex items-center gap-1">
+                                <i class="fa-solid fa-location-dot text-alibaba-orange"></i> Live GPS Map Simulation
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-3">Visualizing geographic coordinates for 4 properties and 3 heavy equipment models currently based in <strong>Addis Ababa, Ethiopia</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= OWNER PERSPECTIVE VIEW ================= -->
+            <div id="perspective-Owner" class="hidden space-y-6">
+                <!-- Owner KPI Metrics -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Total Revenue</span>
+                            <span class="text-2xl font-black text-alibaba-blue">$240,450</span>
+                        </div>
+                        <i class="fa-solid fa-money-bill-trend-up text-green-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Inventory Listed</span>
+                            <span class="text-2xl font-black text-alibaba-blue">42 Items</span>
+                        </div>
+                        <i class="fa-solid fa-boxes-stacked text-indigo-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Average Quotation Match</span>
+                            <span class="text-2xl font-black text-alibaba-blue">84% Rate</span>
+                        </div>
+                        <i class="fa-solid fa-scale-balanced text-amber-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Active Agents Managed</span>
+                            <span class="text-2xl font-black text-alibaba-blue">8 Brokers</span>
+                        </div>
+                        <i class="fa-solid fa-users-gear text-purple-500 text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Create Listing & Manage Grid for Owner -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6 shadow-xs">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-black text-alibaba-blue text-sm">Create New Asset / Equipment / Service Offer</h3>
+                            <span class="bg-orange-100 text-alibaba-orange px-2 py-0.5 rounded text-[10px] font-bold">Standard Form</span>
+                        </div>
+
+                        <!-- Mini simulated Create listing format inside -->
+                        <form onsubmit="handleCreateListingSim(event)" class="space-y-4 text-xs">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-500 mb-1 font-bold">Category Class</label>
+                                    <select id="newCategorySelect" class="w-full border p-2 rounded outline-none cursor-pointer" onchange="toggleFormFields(this.value)">
+                                        <option value="Property">Property</option>
+                                        <option value="Equipment">Heavy Equipment</option>
+                                        <option value="Services">Professional Services</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-500 mb-1 font-bold">Title Name</label>
+                                    <input type="text" id="newTitleInput" required placeholder="e.g. Modern Residential Apartment" class="w-full border p-2 rounded outline-none">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-gray-500 mb-1 font-bold">Condition / Brand</label>
+                                    <input type="text" id="newConditionInput" placeholder="Brand New / Refurbished" class="w-full border p-2 rounded outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-500 mb-1 font-bold">Location Country / City</label>
+                                    <input type="text" id="newLocationInput" required placeholder="e.g. Addis Ababa" class="w-full border p-2 rounded outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-500 mb-1 font-bold">Price Option ($)</label>
+                                    <input type="number" id="newPriceInput" required placeholder="Price" class="w-full border p-2 rounded outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Specific section for Property -->
+                            <div id="propertySpecGroup" class="grid grid-cols-1 sm:grid-cols-4 gap-4 p-3 bg-gray-50 rounded border">
+                                <span class="col-span-full font-bold text-alibaba-blue">Property Specs:</span>
+                                <div>
+                                    <label class="block text-gray-400 mb-1">Bedrooms</label>
+                                    <input type="number" id="newBedrooms" value="2" class="w-full border p-1 rounded">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-400 mb-1">Bathrooms</label>
+                                    <input type="number" id="newBathrooms" value="2" class="w-full border p-1 rounded">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-400 mb-1">Parking</label>
+                                    <input type="number" id="newParking" value="1" class="w-full border p-1 rounded">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-400 mb-1">Property Type</label>
+                                    <input type="text" id="newPropertyType" value="Apartment" class="w-full border p-1 rounded">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-alibaba-orange hover:bg-opacity-95 text-white py-2.5 rounded font-bold uppercase tracking-wider">Publish to Public Grid</button>
+                        </form>
+                    </div>
+
+                    <!-- Workflow management statistics -->
+                    <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-black text-alibaba-blue text-sm mb-4">Verification Clearances</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between border-b pb-2 text-xs">
+                                    <span class="text-gray-500">Corporate License Audit</span>
+                                    <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold">COMPLETED</span>
+                                </div>
+                                <div class="flex items-center justify-between border-b pb-2 text-xs">
+                                    <span class="text-gray-500">Tax compliance state check</span>
+                                    <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold">COMPLETED</span>
+                                </div>
+                                <div class="flex items-center justify-between border-b pb-2 text-xs">
+                                    <span class="text-gray-500">Real estate title clearances</span>
+                                    <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold animate-pulse">PENDING</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-4 border-t bg-amber-50 rounded-xl p-3 border border-amber-100 text-[11px] text-amber-950">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Under multi-tenant configurations, all high value land deals undergo double manual identity audit.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= AGENT/BROKER PERSPECTIVE VIEW ================= -->
+            <div id="perspective-Agent" class="hidden space-y-6">
+                <!-- Agent KPI Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Assigned Listings</span>
+                            <span class="text-2xl font-black text-alibaba-blue">14 Active</span>
+                        </div>
+                        <i class="fa-solid fa-folder-open text-blue-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Total Commission Unlocked</span>
+                            <span class="text-2xl font-black text-alibaba-blue">$12,450</span>
+                        </div>
+                        <i class="fa-solid fa-coins text-yellow-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Broker Clearance Rating</span>
+                            <span class="text-2xl font-black text-alibaba-blue">4.9 / 5.0</span>
+                        </div>
+                        <i class="fa-solid fa-star text-alibaba-orange text-2xl"></i>
+                    </div>
+                </div>
+
+                <!-- Negotiation Queue -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-xs">
+                    <h3 class="font-black text-alibaba-blue text-sm mb-4">Active RFQ Offers Queue (Direct Comm)</h3>
+                    <div class="space-y-3">
+                        <div class="p-4 border rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-alibaba-orange transition">
+                            <div>
+                                <span class="bg-blue-100 text-blue-800 text-[9px] font-bold px-2 py-0.5 rounded">Property Lead</span>
+                                <h4 class="font-bold text-sm text-alibaba-blue mt-1">Villa in Addis Ababa Hills - Buyer Proposal</h4>
+                                <p class="text-xs text-gray-500">Buyer offered: <strong class="text-alibaba-blue">$310,000</strong> (Listing Target: $325,000)</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="acceptBuyerDealSim('Villa', 310000)" class="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1.5 rounded font-bold">Accept Offer</button>
+                                <button onclick="toggleChatWidget('Villa Buyer')" class="bg-alibaba-blue text-white text-xs px-3 py-1.5 rounded font-bold">Counter/Negotiate</button>
+                            </div>
+                        </div>
+                        <div class="p-4 border rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-alibaba-orange transition">
+                            <div>
+                                <span class="bg-amber-100 text-amber-800 text-[9px] font-bold px-2 py-0.5 rounded">Heavy Machinery</span>
+                                <h4 class="font-bold text-sm text-alibaba-blue mt-1">Tower Crane Liebherr 150 - Rental Pitch</h4>
+                                <p class="text-xs text-gray-500">Buyer requests 3-month rental at <strong class="text-alibaba-blue">$8,500/Mo</strong></p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="acceptBuyerDealSim('Tower Crane', 25500)" class="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1.5 rounded font-bold">Accept Offer</button>
+                                <button onclick="toggleChatWidget('Crane Rental')" class="bg-alibaba-blue text-white text-xs px-3 py-1.5 rounded font-bold">Counter/Negotiate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= SYSTEM ADMIN PERSPECTIVE VIEW ================= -->
+            <div id="perspective-Admin" class="hidden space-y-6">
+                <!-- Administrative Total Overview -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-900 text-white p-5 rounded-xl flex items-center justify-between shadow-xs">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Total Platforms Users</span>
+                            <span class="text-2xl font-black text-white">4,821 Members</span>
+                        </div>
+                        <i class="fa-solid fa-users text-alibaba-orange text-2xl"></i>
+                    </div>
+                    <div class="bg-slate-900 text-white p-5 rounded-xl flex items-center justify-between shadow-xs">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Multi-Tenant Subscriptions</span>
+                            <span class="text-2xl font-black text-white">$84,100 /Mo</span>
+                        </div>
+                        <i class="fa-solid fa-credit-card text-emerald-400 text-2xl"></i>
+                    </div>
+                    <div class="bg-slate-900 text-white p-5 rounded-xl flex items-center justify-between shadow-xs">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Flagged Fraud alerts</span>
+                            <span class="text-2xl font-black text-red-400">0 Safe</span>
+                        </div>
+                        <i class="fa-solid fa-triangle-exclamation text-red-500 text-2xl"></i>
+                    </div>
+                    <div class="bg-slate-900 text-white p-5 rounded-xl flex items-center justify-between shadow-xs">
+                        <div>
+                            <span class="text-xs text-gray-400 block font-semibold">Pending Approvals</span>
+                            <span class="text-2xl font-black text-amber-400">6 Listings</span>
+                        </div>
+                        <i class="fa-solid fa-circle-notch text-amber-500 text-2xl animate-spin"></i>
+                    </div>
+                </div>
+
+                <!-- Global configurations -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6 shadow-xs">
+                        <h3 class="font-black text-alibaba-blue text-sm mb-4">Pending Company & Inventory Clearance Desk</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between border-b pb-3 text-xs">
+                                <div>
+                                    <p class="font-bold text-gray-800">East African Dredgers Ltd</p>
+                                    <p class="text-gray-400 text-[10px]">Business verification license file matching: standard clearance checklist</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="approveCompany('East African Dredgers')" class="bg-alibaba-orange text-white px-3 py-1 rounded font-bold hover:bg-opacity-95">Verify & Approve</button>
+                                    <button class="bg-gray-100 text-gray-600 px-3 py-1 rounded font-bold">Reject</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between border-b pb-3 text-xs">
+                                <div>
+                                    <p class="font-bold text-gray-800">Habesha Real Estate Group</p>
+                                    <p class="text-gray-400 text-[10px]">Title checks: Condominium tower registration clearance</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="approveCompany('Habesha Real Estate')" class="bg-alibaba-orange text-white px-3 py-1 rounded font-bold hover:bg-opacity-95">Verify & Approve</button>
+                                    <button class="bg-gray-100 text-gray-600 px-3 py-1 rounded font-bold">Reject</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-xs">
+                        <h3 class="font-black text-alibaba-blue text-sm mb-4">Platform Control Panel</h3>
+                        <div class="space-y-3">
+                            <button onclick="toggleSystemSetting('maintenance')" class="w-full bg-slate-100 hover:bg-slate-200 p-3 rounded-lg flex items-center justify-between text-xs text-slate-800 font-bold">
+                                <span>Maintenance Mode</span>
+                                <span id="setting-maintenance" class="text-red-600">OFF</span>
+                            </button>
+                            <button onclick="toggleSystemSetting('signup')" class="w-full bg-slate-100 hover:bg-slate-200 p-3 rounded-lg flex items-center justify-between text-xs text-slate-800 font-bold">
+                                <span>Global Registration</span>
+                                <span id="setting-signup" class="text-green-600">OPEN</span>
+                            </button>
+                            <button onclick="toggleSystemSetting('escrow')" class="w-full bg-slate-100 hover:bg-slate-200 p-3 rounded-lg flex items-center justify-between text-xs text-slate-800 font-bold">
+                                <span>Escrow Protocol Guard</span>
+                                <span id="setting-escrow" class="text-green-600">ENFORCED</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Product & Asset Rich Specification Detail Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl border border-gray-100 flex flex-col max-h-[90vh]">
+            <!-- Modal Head -->
+            <div class="bg-alibaba-blue text-white p-5 flex justify-between items-center flex-none">
+                <div class="flex items-center space-x-3">
+                    <span id="detailModalCategoryBadge" class="bg-alibaba-orange text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded">Category</span>
+                    <h3 id="detailModalHeaderTitle" class="font-black text-sm md:text-base tracking-tight truncate max-w-sm sm:max-w-md">Asset Information Desk</h3>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Favorite Action Trigger -->
+                    <button onclick="toggleFavoriteCurrent()" class="text-white hover:text-red-500 transition flex items-center gap-1 text-xs">
+                        <i id="favoriteIcon" class="fa-regular fa-heart text-base"></i> <span class="hidden sm:inline">Save</span>
+                    </button>
+                    <button onclick="closeDetailModal()" class="text-white hover:text-gray-300 text-lg transition"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Scrollable Panel) -->
+            <div class="overflow-y-auto p-6 space-y-6 custom-scrollbar flex-grow bg-slate-50" id="detailModalBody">
+                <!-- Dynamically built by viewAssetDetails script -->
+            </div>
+
+            <!-- Modal Foot Actions -->
+            <div class="p-4 bg-gray-100 border-t flex flex-col sm:flex-row justify-between items-center gap-3 flex-none">
+                <div class="text-xs text-gray-500">
+                    Listed By: <strong id="detailModalOwnerName" class="text-alibaba-blue font-bold">Seller</strong>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button id="detailModalChatBtn" class="flex-1 sm:flex-initial bg-slate-800 text-white text-xs px-4 py-2.5 rounded-lg font-bold hover:bg-slate-900 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-comments"></i> Inquire & Chat
+                    </button>
+                    <button id="detailModalQuoteBtn" class="flex-1 sm:flex-initial bg-alibaba-blue text-white text-xs px-4 py-2.5 rounded-lg font-bold hover:bg-opacity-95 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-file-invoice"></i> Get Quotation
+                    </button>
+                    <button id="detailModalActionBtn" class="flex-1 sm:flex-initial bg-alibaba-orange text-white text-xs px-6 py-2.5 rounded-lg font-black uppercase tracking-wider hover:bg-[#e05a00] transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-vault"></i> Secure Escrow
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= FOOTER (Address, FAQ & Links) ================= -->
+    <footer class="bg-alibaba-blue text-white border-t border-gray-800">
+        <!-- Main Footer Links Grid with dynamic ID -->
+        <div id="footer-links-grid" class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-4">
+                <a href="#" onclick="showSection('home')" class="flex items-center space-x-2">
+                    <div class="bg-alibaba-orange text-white p-2.5 rounded-lg font-black text-lg flex items-center justify-center">
+                        <span>WM</span>
+                    </div>
+                    <span class="text-xl font-black tracking-tight">WALAL MARKET</span>
+                </a>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    Walal Market is Africa's and the global gateway’s most trusted smart multi-tenant B2B, B2C, C2C asset trading network.
+                </p>
+                <div class="flex space-x-3 text-lg">
+                    <a href="#" class="text-gray-400 hover:text-alibaba-orange transition"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-alibaba-orange transition"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-alibaba-orange transition"><i class="fa-brands fa-linkedin"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-alibaba-orange transition"><i class="fa-brands fa-telegram"></i></a>
+                </div>
+            </div>
+
+            <!-- FAQ Collapse Widget inside footer with dynamic ID -->
+            <div id="footer-faq-section">
+                <h4 class="font-extrabold text-sm text-alibaba-orange uppercase tracking-wider mb-4">Support & FAQ</h4>
+                <div class="space-y-2 text-xs">
+                    <details class="group bg-slate-800/50 rounded-lg p-2.5 border border-slate-700/60 cursor-pointer">
+                        <summary class="font-bold flex justify-between items-center">
+                            <span>How does Escrow work?</span>
+                            <i class="fa-solid fa-chevron-down text-gray-500 group-open:rotate-180 transition"></i>
+                        </summary>
+                        <p class="text-gray-400 mt-1">Funds are held in high-security accounts and only cleared after the buyer signs inspection reports.</p>
+                    </details>
+                    <details class="group bg-slate-800/50 rounded-lg p-2.5 border border-slate-700/60 cursor-pointer">
+                        <summary class="font-bold flex justify-between items-center">
+                            <span>Who clears Agents/Brokers?</span>
+                            <i class="fa-solid fa-chevron-down text-gray-500 group-open:rotate-180 transition"></i>
+                        </summary>
+                        <p class="text-gray-400 mt-1">All brokers must supply a clean state-issued commercial agent license before list permissions open.</p>
+                    </details>
+                    <details class="group bg-slate-800/50 rounded-lg p-2.5 border border-slate-700/60 cursor-pointer">
+                        <summary class="font-bold flex justify-between items-center">
+                            <span>What are the platform process flows?</span>
+                            <i class="fa-solid fa-chevron-down text-gray-500 group-open:rotate-180 transition"></i>
+                        </summary>
+                        <div class="text-gray-400 mt-2 space-y-2 leading-relaxed text-[11px]">
+                            <p class="font-extrabold text-alibaba-orange uppercase tracking-wider">1. Onboarding & Listing Flow (Owners/Agents)</p>
+                            <p class="text-gray-300">Registration → Verification → Company Creation → Subscription → Create Listings → Approval → Publish</p>
+                            <p class="font-extrabold text-alibaba-orange uppercase tracking-wider mt-2">2. Buyer Activity Order Flow</p>
+                            <p class="text-gray-300">Search → View Details → Chat → Quotation → Negotiation → Payment (Escrow lock) → Delivery → Confirmation → Review</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Contact / Coordinates -->
+            <div>
+                <h4 class="font-extrabold text-sm text-white uppercase tracking-wider mb-4">Headquarters</h4>
+                <ul class="space-y-3 text-xs text-gray-400">
+                    <li class="flex items-start gap-2">
+                        <i class="fa-solid fa-location-dot text-alibaba-orange mt-0.5"></i>
+                        <span>Bole Sub-City, Ward 03, House No. 4410, Addis Ababa, Ethiopia</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <i class="fa-solid fa-phone text-alibaba-orange"></i>
+                        <span>+251 911 000 000 / +251 116 000 000</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <i class="fa-solid fa-envelope text-alibaba-orange"></i>
+                        <span>support@walalmarket.com</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="bg-slate-950 py-4 text-center text-xs text-gray-500 border-t border-gray-900">
+            <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+                <p>© 2026 Walal Market Inc. All Rights Reserved. Empowering Safe Trade Channels.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="hover:underline">Privacy Policy</a>
+                    <a href="#" class="hover:underline">Terms of Use</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- Escrow Payment Modal Portal inside layout -->
+    <div id="paymentModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border border-gray-100">
+            <div class="bg-alibaba-blue text-white p-5 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-vault text-alibaba-orange text-lg"></i>
+                    <span class="font-black tracking-tight text-sm">Secure Escrow Checkout</span>
+                </div>
+                <button onclick="closePaymentModal()" class="text-white hover:text-gray-300"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-orange-50 p-3 rounded-lg border border-orange-100 text-xs">
+                    <p class="text-gray-600">You are placing funds in escrow for the following asset:</p>
+                    <p class="font-bold text-alibaba-blue mt-1" id="paymentModalAssetName">John Deere Tractors 5075E</p>
+                    <p class="text-alibaba-orange font-black text-sm mt-1" id="paymentModalPrice">$32,000</p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-gray-500 uppercase">Select Gateway Portal</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="border p-2.5 rounded-lg flex items-center space-x-2 cursor-pointer hover:border-alibaba-orange">
+                            <input type="radio" name="paymentGateway" value="telebirr" checked>
+                            <span>Telebirr (Local)</span>
+                        </label>
+                        <label class="border p-2.5 rounded-lg flex items-center space-x-2 cursor-pointer hover:border-alibaba-orange">
+                            <input type="radio" name="paymentGateway" value="chapa">
+                            <span>Chapa (Local)</span>
+                        </label>
+                        <label class="border p-2.5 rounded-lg flex items-center space-x-2 cursor-pointer hover:border-alibaba-orange">
+                            <input type="radio" name="paymentGateway" value="stripe">
+                            <span>Stripe (Int'l)</span>
+                        </label>
+                        <label class="border p-2.5 rounded-lg flex items-center space-x-2 cursor-pointer hover:border-alibaba-orange">
+                            <input type="radio" name="paymentGateway" value="paypal">
+                            <span>PayPal (Int'l)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="confirmEscrowPayment()" class="w-full bg-alibaba-orange hover:bg-opacity-95 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider">Confirm Escrow Lock</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= IMMERSIVE BUSINESS DATA & LOGIC SCRIPT ================= -->
+    <script>
+        // Safe try/catch localStorage fallback wrappers for sandboxed iframe compatibility
+        function getSavedFavorites() {
+            try {
+                return JSON.parse(localStorage.getItem('walal_favorites') || '[]');
+            } catch (e) {
+                if (!window.walal_favorites_fallback) {
+                    window.walal_favorites_fallback = [];
+                }
+                return window.walal_favorites_fallback;
+            }
+        }
+
+        function saveFavorite(assetId) {
+            try {
+                let favorites = getSavedFavorites();
+                if (favorites.includes(assetId)) {
+                    favorites = favorites.filter(id => id !== assetId);
+                } else {
+                    favorites.push(assetId);
+                }
+                localStorage.setItem('walal_favorites', JSON.stringify(favorites));
+                return favorites;
+            } catch (e) {
+                if (!window.walal_favorites_fallback) {
+                    window.walal_favorites_fallback = [];
+                }
+                let favorites = window.walal_favorites_fallback;
+                if (favorites.includes(assetId)) {
+                    favorites = favorites.filter(id => id !== assetId);
+                } else {
+                    favorites.push(assetId);
+                }
+                window.walal_favorites_fallback = favorites;
+                return favorites;
+            }
+        }
+
+        const languages = {
+            en: {
+                vision: "To become a globally trusted digital marketplace...",
+                mission: "Provide a secure, transparent, intelligent marketplace...",
+                searchPlaceholder: "What product, equipment, property or service..."
+            },
+            om: {
+                vision: "Gaba dijitaalaa addunyaa irratti amanamaa ta'e uumuu...",
+                mission: "Mijataa, iftoomina fi gabaa bilchina qabu dhiyeessuu...",
+                searchPlaceholder: "Waa'ee oomisha, meeshaa, qabeenya ykn tajaajila..."
+            },
+            am: {
+                vision: "በአለም አቀፍ ደረጃ የታመነ ዲጂታል የገበያ ቦታ ለመሆን...",
+                mission: "ደህንነቱ የተጠበቀ፣ ግልጽ እና አስተዋይ የገበያ ቦታ ማቅረብ...",
+                searchPlaceholder: "ምን ዓይነት ምርት፣ መሣሪያ፣ ንብረት ወይም አገልግሎት ይፈልጋሉ..."
+            },
+            ti: {
+                vision: "ኣብ መላእ ዓለም ዝተኣመነ ዲጂታላዊ ዕዳጋ ንምዃን...",
+                mission: "ውሑስ፣ ግሉጽን ብልሕን ዕዳጋ ምቕራብ...",
+                searchPlaceholder: "እንታይ ዓይነት ፍርያት፣ መሳርሒ ወይ ኣገልግሎት ይደልዩ..."
+            },
+            ar: {
+                vision: "أن نصبح السوق الرقمي الأكثر موثوقية عالميًا...",
+                mission: "توفير سوق آمن وشفاف وذكي يبسط عمليات الشراء والبيع...",
+                searchPlaceholder: "ما الذي تبحث عنه من منتجات أو عقارات أو خدمات..."
+            }
+        };
+
+        let originalInventory = [
+            {
+                id: 1,
+                category: "Property",
+                title: "Premium Luxury Condominium Suite 3B",
+                condition: "Brand New",
+                price: 185000,
+                location: "Addis Ababa, ET",
+                image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=500&q=80",
+                verified: true,
+                owner: "Habesha Real Estate Group",
+                details: {
+                    type: "Condominium",
+                    area: "145 Sqm",
+                    bedrooms: 3,
+                    bathrooms: 2,
+                    parking: 1,
+                    location: "Ethiopia, Addis Ababa (Bole Area)",
+                    gps: "9.0192° N, 38.7578° E",
+                    amenities: "Elevator, 24/7 Guards, Backup Power Generator, Gym Center",
+                    documents: "Fully Audited Title Deed Cleared, Tax Receipt 2026",
+                    video: "https://www.youtube.com/watch?v=mock_prop_tour",
+                    nearby: "Bole International Airport (5 Mins), Millennium Hall (3 Mins)",
+                    description: "High-yield investment property configured for elite residential sub-tenants or premium office conversions."
+                }
+            },
+            {
+                id: 2,
+                category: "Equipment",
+                title: "Caterpillar Heavy Duty Excavator 320D",
+                condition: "Lightly Used",
+                price: 92000,
+                location: "Dire Dawa, ET",
+                image: "https://images.unsplash.com/photo-1579829366248-204fe8413f31?auto=format&fit=crop&w=500&q=80",
+                verified: true,
+                owner: "East African Machinery Co.",
+                details: {
+                    machineType: "Excavator",
+                    manufacturer: "Caterpillar Inc.",
+                    model: "320D series-3",
+                    year: 2021,
+                    hours: 1400,
+                    serialNumber: "CAT320D-882910",
+                    engine: "CAT C7.1 ACERT (148 HP)",
+                    hydraulic: "Double variable displacement piston pumps",
+                    condition: "Lightly Used - Excellent working order",
+                    attachments: "60-inch heavy duty bucket, auxiliary hydraulic lines",
+                    maintenance: "Serviced strictly every 250 hours. Next service scheduled at 1500 hours.",
+                    inspection: "Official surveyor status: Certified Clear 100% operational hydraulic pressure",
+                    warranty: "6 Months engine warranty, extended support available",
+                    documents: "Customs Import Declaration & Technical Logbook Included",
+                    description: "Highly stable and versatile earthmover configured with low engine emissions suitable for robust construction projects."
+                }
+            },
+            {
+                id: 3,
+                category: "Services",
+                title: "Professional Structural Engineering Consultation",
+                condition: "Certified Team",
+                price: 450,
+                location: "Remote / On-Site",
+                image: "https://images.unsplash.com/photo-1581094288338-2314dddb7eed?auto=format&fit=crop&w=500&q=80",
+                verified: true,
+                owner: "Apex Engineering Associates",
+                details: {
+                    serviceName: "Structural & Geotechnical Audit",
+                    category: "Engineering & Architecture",
+                    experience: "12 Years active",
+                    skills: "Structural Integrity, Concrete Testing, Soil bearing tests, AutoCAD, BIM Modeling",
+                    pricing: "450 USD / project hour",
+                    availability: "Available immediately for on-site & digital blueprints mapping",
+                    coverageArea: "East Africa (Ethiopia, Kenya, Djibouti)",
+                    portfolio: "Designed 12 High-rise hotels in Addis and commercial warehouses in Hawassa",
+                    certificates: "Ethiopian Ministry of Urban Construction Grade 1 Consulting License",
+                    reviews: "4.9 stars out of 42 successful client checkoffs",
+                    workingHours: "08:00 AM - 06:00 PM (Monday to Saturday)",
+                    emergency: "Available 24/7 for emergency structural damage assessments",
+                    description: "Elite engineering consultancies delivering verified foundation and architectural assessments for heavy industrial warehouses."
+                }
+            },
+            {
+                id: 4,
+                category: "Property",
+                title: "Spacious Industrial Warehouse - 1000sqm",
+                condition: "Premium",
+                price: 340000,
+                location: "Hawassa, ET",
+                image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=500&q=80",
+                verified: true,
+                owner: "Logistics Hubs Africa",
+                details: {
+                    type: "Warehouse",
+                    area: "1000 Sqm",
+                    bedrooms: 0,
+                    bathrooms: 4,
+                    parking: 5,
+                    location: "Ethiopia, Hawassa Industrial Zone",
+                    gps: "7.0504° N, 38.4955° E",
+                    amenities: "Loading Docks, Three-Phase Industrial Power, Fire Suppression Sprinklers, High Fences",
+                    documents: "Government Lease Agreement for 45 Years Remaining",
+                    video: "https://www.youtube.com/watch?v=mock_warehouse_tour",
+                    nearby: "Hawassa Expressway (2 mins), Hawassa dry port customs center (5 mins)",
+                    description: "Standardized warehouse space built with thick reinforced concrete floors and clear height clearances of up to 12 meters."
+                }
+            },
+            {
+                id: 5,
+                category: "Equipment",
+                title: "John Deere Utility Tractor 5075E",
+                condition: "Brand New",
+                price: 28500,
+                location: "Adama, ET",
+                image: "https://images.unsplash.com/photo-1530268578403-bf6e89744007?auto=format&fit=crop&w=500&q=80",
+                verified: false,
+                owner: "Adama Farm Equipment Co.",
+                details: {
+                    machineType: "Tractor",
+                    manufacturer: "John Deere USA",
+                    model: "5075E Utility",
+                    year: 2024,
+                    hours: 5,
+                    serialNumber: "JD5075E-89201",
+                    engine: "John Deere PowerTech 3-cylinder Diesel (75 HP)",
+                    hydraulic: "Open Center dual pump configuration",
+                    condition: "Brand New (Factory condition)",
+                    attachments: "Rear 3-point hitch lift arms, front loader brackets",
+                    maintenance: "First break-in inspection scheduled at 50 hours.",
+                    inspection: "Passed factory quality inspection with premium certificate",
+                    warranty: "12 Months international manufacturer warranty",
+                    documents: "Original import documents, warranty handbook",
+                    description: "Robust agricultural tractor designed for ultimate fuel efficiency and tillage operations in medium-sized farms."
+                }
+            },
+            {
+                id: 6,
+                category: "Property",
+                title: "Modern Suburban Family Villa",
+                condition: "Excellent",
+                price: 295000,
+                location: "Bole Hills, Addis Ababa",
+                image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=500&q=80",
+                verified: true,
+                owner: "Abebe & Sons Real Estate",
+                details: {
+                    type: "Villa",
+                    area: "350 Sqm",
+                    bedrooms: 4,
+                    bathrooms: 3,
+                    parking: 2,
+                    location: "Ethiopia, Addis Ababa (Bole Hills)",
+                    gps: "9.0045° N, 38.7911° E",
+                    amenities: "Large Garden, Servant Quarters, Gated compound, Water reserve tank (10,000L)",
+                    documents: "Freehold Title Deed certified, clearance document available",
+                    video: "https://www.youtube.com/watch?v=mock_villa_tour",
+                    nearby: "Embassies Zone (5 Mins), International Community School (7 Mins)",
+                    description: "Stunning family villa located in a high-security premium suburb, showcasing contemporary open-plan kitchen designs."
+                }
+            },
+            {
+                id: 7,
+                category: "Equipment",
+                title: "Excavator Hydraulic Pump Spare Part",
+                condition: "Refurbished",
+                price: 1850,
+                location: "Addis Ababa, ET",
+                image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=500&q=80",
+                verified: true,
+                owner: "SpareParts Depot",
+                details: {
+                    machineType: "Spare Part",
+                    manufacturer: "Komatsu",
+                    model: "K3V112DT",
+                    year: 2022,
+                    hours: 0,
+                    serialNumber: "KM-HYD-5501",
+                    engine: "N/A - Hydraulic Component",
+                    hydraulic: "High pressure piston pump rated for 34.3 MPa",
+                    condition: "Fully Refurbished to OEM specifications",
+                    attachments: "Flange bolts and hydraulic pressure test valves",
+                    maintenance: "Completely resealed with premium grade seals, pressure-tested on simulation rig",
+                    inspection: "Rig tested with report confirming 98% efficiency",
+                    warranty: "3 Months limited replacement warranty",
+                    documents: "Pressure log testing chart attached",
+                    description: "High performance hydraulic main pump spare component compatible with Komatsu PC200-8 excavators."
+                }
+            },
+            {
+                id: 8,
+                category: "Services",
+                title: "Certified Commercial Architecture Blueprinting",
+                condition: "Accredited Experts",
+                price: 2400,
+                location: "Addis Ababa, ET",
+                image: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=500&q=80",
+                verified: false,
+                owner: "DesignGrid Group",
+                details: {
+                    serviceName: "Commercial Architecture Design",
+                    category: "Engineering & Architecture",
+                    experience: "8 Years",
+                    skills: "AutoCAD Revit, 3D Rendering, Urban Masterplanning, Structural Coordination",
+                    pricing: "2,400 USD flat blueprint package up to 5 floors",
+                    availability: "Accepting projects for Q3-Q4 2026",
+                    coverageArea: "Addis Ababa, Hawassa, Adama",
+                    portfolio: "Designed 4 modern commercial shopping strip malls",
+                    certificates: "Registered with EAIA Association of Architects",
+                    reviews: "4.8 out of 5 stars based on customer evaluations",
+                    workingHours: "09:00 AM - 05:00 PM (Monday to Friday)",
+                    emergency: "Not Available for Emergency Service",
+                    description: "Comprehensive blueprint pack design providing interior elevations, mechanical-electrical plumbing (MEP) schematics."
+                }
+            }
+        ];
+
+        let currentCurrency = 'USD';
+        let currencySymbol = '$';
+        let currencyRate = 1.0; 
+        let currentLayout = 'grid'; 
+        let activeAuthTab = 'signin';
+        let activeDashboardRole = 'Buyer';
+        let currentLanguage = 'en';
+        let currentViewingAsset = null; 
+        let activeDetailTab = 'overview'; 
+
+        window.onload = function () {
+            renderMarketplaceGrid(originalInventory);
+            showSection('home');
+        };
+
+        function showSection(sectionId) {
+            const sections = ['home', 'marketplace', 'resources', 'auth', 'workflow', 'dashboard'];
+            sections.forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                if (el) el.classList.add('hidden');
+            });
+            const activeEl = document.getElementById(`section-${sectionId}`);
+            if (activeEl) activeEl.classList.remove('hidden');
+
+            // Dynamic FAQ footer selector and columns restructuring configuration
+            const faqFooter = document.getElementById('footer-faq-section');
+            const footerGrid = document.getElementById('footer-links-grid');
+            if (faqFooter && footerGrid) {
+                if (sectionId === 'home') {
+                    faqFooter.classList.remove('hidden');
+                    footerGrid.className = "max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8";
+                } else {
+                    faqFooter.classList.add('hidden');
+                    footerGrid.className = "max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 gap-8";
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changeLanguage(langCode) {
+            currentLanguage = langCode;
+            showSystemMessage(`Language updated to ${langCode.toUpperCase()}`);
+            
+            const searchInput = document.getElementById('globalSearchInput');
+            if (!searchInput) return;
+
+            if (langCode === 'en') {
+                searchInput.placeholder = languages.en.searchPlaceholder;
+            } else if (langCode === 'om') {
+                searchInput.placeholder = languages.om.searchPlaceholder;
+            } else if (langCode === 'am') {
+                searchInput.placeholder = languages.am.searchPlaceholder;
+            } else if (langCode === 'ti') {
+                searchInput.placeholder = languages.ti.searchPlaceholder;
+            } else if (langCode === 'ar') {
+                searchInput.placeholder = languages.ar.searchPlaceholder;
+            }
+        }
+
+        function changeCurrency(currencyCode) {
+            currentCurrency = currencyCode;
+            if (currencyCode === 'USD') {
+                currencySymbol = '$';
+                currencyRate = 1.0;
+            } else if (currencyCode === 'ETB') {
+                currencySymbol = 'Br ';
+                currencyRate = 120.0; 
+            } else if (currencyCode === 'EUR') {
+                currencySymbol = '€';
+                currencyRate = 0.92;
+            } else if (currencyCode === 'SAR') {
+                currencySymbol = 'SR ';
+                currencyRate = 3.75;
+            }
+            renderMarketplaceGrid(originalInventory);
+            showSystemMessage(`Currency updated to ${currencyCode}`);
+        }
+
+        function toggleMobileMenu() {
+            const drawer = document.getElementById('mobileDrawer');
+            if (drawer) drawer.classList.toggle('hidden');
+        }
+
+        function toggleCollapse(elementId) {
+            const el = document.getElementById(elementId);
+            const icon = document.getElementById(`icon-${elementId}`);
+            if (!el) return;
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                if (icon) icon.className = 'fa-solid fa-chevron-up transition-transform';
+            } else {
+                el.classList.add('hidden');
+                if (icon) icon.className = 'fa-solid fa-chevron-down transition-transform';
+            }
+        }
+
+        function renderMarketplaceGrid(itemsList) {
+            const container = document.getElementById('marketplaceListingsGrid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const countDisplay = document.getElementById('itemCountDisplay');
+            if (itemsList.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-xl border">
+                        <i class="fa-solid fa-magnifying-glass text-4xl text-gray-300 mb-2"></i>
+                        <p class="font-bold text-alibaba-blue">No matching assets found.</p>
+                        <p class="text-xs text-gray-400 mt-1">Try relaxing filters or search phrases.</p>
+                    </div>
+                `;
+                if (countDisplay) countDisplay.innerText = 0;
+                return;
+            }
+
+            if (countDisplay) countDisplay.innerText = itemsList.length;
+
+            itemsList.forEach(item => {
+                const convertedPrice = (item.price * currencyRate).toLocaleString(undefined, { maximumFractionDigits: 0 });
+                const isGrid = currentLayout === 'grid';
+
+                let specificBadges = '';
+                if (item.category === 'Property') {
+                    specificBadges = `
+                        <div class="flex items-center gap-2 mt-2 text-[11px] text-gray-500">
+                            <span><i class="fa-solid fa-bed text-alibaba-orange"></i> ${item.details.bedrooms} Bed</span>
+                            <span>•</span>
+                            <span><i class="fa-solid fa-bath text-alibaba-orange"></i> ${item.details.bathrooms} Bath</span>
+                        </div>
+                    `;
+                } else if (item.category === 'Equipment') {
+                    specificBadges = `
+                        <div class="flex items-center gap-2 mt-2 text-[11px] text-gray-500">
+                            <span><i class="fa-solid fa-gears text-alibaba-orange"></i> ${item.details.machineType}</span>
+                            <span>•</span>
+                            <span><i class="fa-solid fa-calendar"></i> ${item.details.year} Model</span>
+                        </div>
+                    `;
+                } else {
+                    specificBadges = `
+                        <div class="flex items-center gap-2 mt-2 text-[11px] text-gray-500">
+                            <span><i class="fa-solid fa-briefcase text-alibaba-orange"></i> Exp: ${item.details.experience}</span>
+                        </div>
+                    `;
+                }
+
+                const verifiedBadge = item.verified ? 
+                    `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded flex items-center gap-1"><i class="fa-solid fa-check-double"></i> Verified Seller</span>` : 
+                    `<span class="bg-gray-100 text-gray-500 text-[10px] font-bold px-2 py-0.5 rounded">Standard List</span>`;
+
+                if (isGrid) {
+                    container.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6";
+                    container.innerHTML += `
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-lg transition duration-200 flex flex-col justify-between">
+                            <div>
+                                <div class="relative h-48 bg-gray-100 cursor-pointer" onclick="viewAssetDetails(${item.id})">
+                                    <img src="${item.image}" alt="${item.title}" class="object-cover w-full h-full">
+                                    <span class="absolute top-2 left-2 bg-alibaba-blue text-white text-[10px] font-extrabold uppercase px-2 py-1 rounded">
+                                        ${item.category}
+                                    </span>
+                                </div>
+                                <div class="p-4">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="font-bold text-sm text-alibaba-blue line-clamp-2 hover:text-alibaba-orange cursor-pointer" onclick="viewAssetDetails(${item.id})">${item.title}</h4>
+                                    </div>
+                                    <div class="flex items-center gap-1 text-[11px] text-gray-400 mb-2">
+                                        <i class="fa-solid fa-location-dot"></i> <span>${item.location}</span>
+                                    </div>
+                                    <div class="flex items-baseline space-x-1">
+                                        <span class="text-lg font-black text-alibaba-orange">${currencySymbol}${convertedPrice}</span>
+                                        ${item.category === 'Services' ? '<span class="text-[10px] text-gray-400">/ project hr</span>' : ''}
+                                    </div>
+                                    ${specificBadges}
+                                </div>
+                            </div>
+                            <div class="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                                ${verifiedBadge}
+                                <button onclick="viewAssetDetails(${item.id})" class="text-xs bg-alibaba-blue text-white px-3 py-1.5 rounded font-extrabold hover:bg-alibaba-orange transition">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    container.className = "space-y-4";
+                    container.innerHTML += `
+                        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition p-4 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                            <div class="flex items-center space-x-4 w-full cursor-pointer" onclick="viewAssetDetails(${item.id})">
+                                <img src="${item.image}" alt="${item.title}" class="object-cover w-24 h-24 rounded-lg bg-gray-100 flex-none">
+                                <div class="flex-1">
+                                    <span class="bg-alibaba-blue text-white text-[9px] font-extrabold uppercase px-2 py-0.5 rounded inline-block mb-1">${item.category}</span>
+                                    <h4 class="font-bold text-sm text-alibaba-blue hover:text-alibaba-orange cursor-pointer" onclick="viewAssetDetails(${item.id})">${item.title}</h4>
+                                    <p class="text-xs text-gray-400 mb-1 flex items-center gap-1"><i class="fa-solid fa-location-dot"></i> ${item.location}</p>
+                                    <div class="flex items-center gap-4 mt-2">
+                                        <span class="text-base font-black text-alibaba-orange">${currencySymbol}${convertedPrice}</span>
+                                        ${verifiedBadge}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex sm:flex-col gap-2 w-full sm:w-auto flex-none">
+                                <button onclick="simulateOrderWorkflow('${item.title}')" class="flex-1 bg-alibaba-orange text-white text-xs px-4 py-2 rounded font-bold hover:bg-opacity-95 text-center">Inquire & Bid</button>
+                                <button onclick="viewAssetDetails(${item.id})" class="flex-1 bg-slate-100 text-slate-800 text-xs px-4 py-2 rounded font-bold hover:bg-slate-200 text-center">View Specs</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function setMarketplaceLayout(layoutMode) {
+            currentLayout = layoutMode;
+            const gridBtn = document.getElementById('layout-grid-btn');
+            const listBtn = document.getElementById('layout-list-btn');
+            if (gridBtn && listBtn) {
+                if (layoutMode === 'grid') {
+                    gridBtn.className = "p-2 text-alibaba-orange bg-white border-r";
+                    listBtn.className = "p-2 text-gray-400 hover:text-alibaba-blue";
+                } else {
+                    listBtn.className = "p-2 text-alibaba-orange bg-white";
+                    gridBtn.className = "p-2 text-gray-400 hover:text-alibaba-blue border-r";
+                }
+            }
+            renderMarketplaceGrid(originalInventory);
+        }
+
+        function setFilterCategory(catName) {
+            const radio = document.querySelector(`input[name="filterCategory"][value="${catName}"]`);
+            if (radio) {
+                radio.checked = true;
+                applyFilters();
+            }
+            showSection('marketplace');
+        }
+
+        function applyFilters() {
+            let filtered = [...originalInventory];
+
+            const catEl = document.querySelector('input[name="filterCategory"]:checked');
+            const catSelected = catEl ? catEl.value : 'all';
+            
+            const propSec = document.getElementById('filter-sec-property');
+            const machSec = document.getElementById('filter-sec-machinery');
+
+            if (catSelected !== 'all') {
+                filtered = filtered.filter(item => item.category === catSelected);
+                if (catSelected === 'Property') {
+                    if (propSec) propSec.classList.remove('hidden');
+                    if (machSec) machSec.classList.add('hidden');
+                } else if (catSelected === 'Equipment') {
+                    if (machSec) machSec.classList.remove('hidden');
+                    if (propSec) propSec.classList.add('hidden');
+                } else {
+                    if (propSec) propSec.classList.add('hidden');
+                    if (machSec) machSec.classList.add('hidden');
+                }
+            } else {
+                if (propSec) propSec.classList.add('hidden');
+                if (machSec) machSec.classList.add('hidden');
+            }
+
+            const propTypeSelect = document.getElementById('propertyTypeSelect');
+            if (propTypeSelect && propTypeSelect.value) {
+                filtered = filtered.filter(item => item.category === 'Property' && item.details.type === propTypeSelect.value);
+            }
+
+            const bedSelect = document.getElementById('bedroomSelect');
+            if (bedSelect && bedSelect.value) {
+                filtered = filtered.filter(item => item.category === 'Property' && item.details.bedrooms >= parseInt(bedSelect.value));
+            }
+
+            const machTypeSelect = document.getElementById('machineTypeSelect');
+            if (machTypeSelect && machTypeSelect.value) {
+                filtered = filtered.filter(item => item.category === 'Equipment' && item.details.machineType === machTypeSelect.value);
+            }
+
+            const minPriceEl = document.getElementById('minPriceInput');
+            const maxPriceEl = document.getElementById('maxPriceInput');
+            if (minPriceEl && minPriceEl.value) {
+                filtered = filtered.filter(item => item.price >= parseFloat(minPriceEl.value));
+            }
+            if (maxPriceEl && maxPriceEl.value) {
+                filtered = filtered.filter(item => item.price <= parseFloat(maxPriceEl.value));
+            }
+
+            renderMarketplaceGrid(filtered);
+        }
+
+        function resetFilters() {
+            const allRadio = document.querySelector('input[name="filterCategory"][value="all"]');
+            if (allRadio) allRadio.checked = true;
+
+            const fields = ['propertyTypeSelect', 'bedroomSelect', 'bathroomSelect', 'machineTypeSelect', 'machineryCondition', 'minPriceInput', 'maxPriceInput'];
+            fields.forEach(f => {
+                const el = document.getElementById(f);
+                if (el) el.value = "";
+            });
+            applyFilters();
+            showSystemMessage("All search filters reset successfully");
+        }
+
+        function handleGlobalSearch() {
+            const input = document.getElementById('globalSearchInput');
+            const catSelect = document.getElementById('globalSearchCategory');
+            if (!input) return;
+
+            const query = input.value.toLowerCase().trim();
+            const selectedCat = catSelect ? catSelect.value : 'all';
+
+            let filtered = [...originalInventory];
+
+            if (selectedCat !== 'all') {
+                filtered = filtered.filter(item => item.category === selectedCat);
+            }
+
+            if (query !== '') {
+                filtered = filtered.filter(item => 
+                    item.title.toLowerCase().includes(query) || 
+                    item.location.toLowerCase().includes(query) ||
+                    item.owner.toLowerCase().includes(query)
+                );
+            }
+
+            showSection('marketplace');
+            renderMarketplaceGrid(filtered);
+        }
+
+        function handleSorting() {
+            const sortingSelector = document.getElementById('sortingSelector');
+            if (!sortingSelector) return;
+            const criteria = sortingSelector.value;
+            let currentList = [...originalInventory];
+
+            if (criteria === 'low-high') {
+                currentList.sort((a, b) => a.price - b.price);
+            } else if (criteria === 'high-low') {
+                currentList.sort((a, b) => b.price - a.price);
+            } else {
+                currentList.sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0));
+            }
+            renderMarketplaceGrid(currentList);
+        }
+
+        function toggleChatWidget(productName = '') {
+            const win = document.getElementById('chatWindow');
+            if (!win) return;
+            win.classList.toggle('hidden');
+            if (productName) {
+                const chatHistory = document.getElementById('chatHistory');
+                chatHistory.innerHTML += `
+                    <div class="bg-orange-50 p-2 rounded border border-orange-100 my-1 self-start max-w-[80%] text-xs">
+                        <p class="font-bold text-alibaba-orange">System Alert</p>
+                        <p class="text-gray-700">Started pricing discussion for: <strong>${productName}</strong></p>
+                    </div>
+                `;
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            if (!input) return;
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML += `
+                <div class="bg-indigo-50 p-2 rounded border border-indigo-100 my-1 text-right ml-auto max-w-[80%] text-xs">
+                    <p class="font-bold text-alibaba-blue">You (Prospect Buyer)</p>
+                    <p class="text-gray-700">${txt}</p>
+                </div>
+            `;
+            input.value = '';
+
+            setTimeout(() => {
+                chatHistory.innerHTML += `
+                    <div class="bg-white p-2 rounded border my-1 max-w-[80%] text-xs self-start">
+                        <p class="font-bold text-alibaba-orange">Agent Broker Desk</p>
+                        <p class="text-gray-700">Your proposal of "${txt}" has been logged into the multi-tenant system. We are initiating verification checks. Click "Make Bid Offer" to lock this deal.</p>
+                    </div>
+                `;
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }, 1200);
+
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function quickBid() {
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML += `
+                <div class="bg-amber-50 p-2 rounded border border-amber-100 my-1 max-w-[80%] text-xs self-start">
+                    <p class="font-bold text-amber-800"><i class="fa-solid fa-gavel"></i> Multi-tenant Bidding Prompt</p>
+                    <p class="text-gray-600">Please provide your custom bid value below. Type a number and press Send.</p>
+                </div>
+            `;
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function quickQuotation() {
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML += `
+                <div class="bg-emerald-50 p-2 rounded border border-emerald-100 my-1 max-w-[80%] text-xs self-start">
+                    <p class="font-bold text-emerald-800"><i class="fa-solid fa-file-invoice"></i> RFQ Form Generated</p>
+                    <p class="text-gray-600">A quotation request is drafted detailing shipping rates, structural warranties, and local transport clearance fees.</p>
+                </div>
+            `;
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function quickRent() {
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML += `
+                <div class="bg-blue-50 p-2 rounded border border-blue-100 my-1 max-w-[80%] text-xs self-start">
+                    <p class="font-bold text-blue-800"><i class="fa-solid fa-calendar-days"></i> Booking Requested</p>
+                    <p class="text-gray-600">Please enter desired rental period (Days/Weeks) and mobilization criteria.</p>
+                </div>
+            `;
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function simulateOrderWorkflow(assetName) {
+            showSystemMessage(`Onboarding Order Flow for: ${assetName}`);
+            toggleChatWidget(assetName);
+        }
+
+        function requestQuotationDirect(assetName) {
+            showSystemMessage(`Quotation Requested for: ${assetName}`);
+            toggleChatWidget(assetName);
+            setTimeout(() => {
+                const chatHistory = document.getElementById('chatHistory');
+                chatHistory.innerHTML += `
+                    <div class="bg-white p-2 rounded border my-1 max-w-[80%] text-xs self-start">
+                        <p class="font-bold text-alibaba-orange">Walal Dispatcher</p>
+                        <p class="text-gray-700">Official quotation document generated for <strong>${assetName}</strong>. Ready for secure payment in the dashboard.</p>
+                    </div>
+                `;
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }, 500);
+        }
+
+        function simulatePaymentFlow(assetName, priceValue) {
+            const nameEl = document.getElementById('paymentModalAssetName');
+            const priceEl = document.getElementById('paymentModalPrice');
+            if (nameEl) nameEl.innerText = assetName;
+            if (priceEl) priceEl.innerText = `${currencySymbol}${(priceValue * currencyRate).toLocaleString()}`;
+            
+            const modal = document.getElementById('paymentModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closePaymentModal() {
+            const modal = document.getElementById('paymentModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function confirmEscrowPayment() {
+            closePaymentModal();
+            showSystemMessage("Escrow Secured! Funds are locked until delivery is verified.", "success");
+            
+            const chatHistory = document.getElementById('chatHistory');
+            chatHistory.innerHTML += `
+                <div class="bg-green-50 p-2 rounded border border-green-200 my-1 max-w-[80%] text-xs self-start">
+                    <p class="font-bold text-green-800"><i class="fa-solid fa-lock"></i> Escrow Deposit Confirmed</p>
+                    <p class="text-gray-600">The payout release mechanism is armed and awaiting buyer delivery signature.</p>
+                </div>
+            `;
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function handleAuthNav() {
+            showSection('auth');
+        }
+
+        function setAuthTab(tabName) {
+            activeAuthTab = tabName;
+            const btnSignin = document.getElementById('tab-auth-signin');
+            const btnRegister = document.getElementById('tab-auth-register');
+            const roleSelect = document.getElementById('roleSelectionGroup');
+            const submitBtn = document.getElementById('authSubmitButtonText');
+
+            if (tabName === 'signin') {
+                if (btnSignin) btnSignin.className = "flex-1 py-3 text-sm font-bold text-alibaba-orange border-b-2 border-alibaba-orange";
+                if (btnRegister) btnRegister.className = "flex-1 py-3 text-sm font-bold text-gray-400 hover:text-alibaba-blue";
+                if (roleSelect) roleSelect.classList.add('hidden');
+                if (submitBtn) submitBtn.innerText = "Confirm Secure Sign In";
+            } else {
+                if (btnRegister) btnRegister.className = "flex-1 py-3 text-sm font-bold text-alibaba-orange border-b-2 border-alibaba-orange";
+                if (btnSignin) btnSignin.className = "flex-1 py-3 text-sm font-bold text-gray-400 hover:text-alibaba-blue";
+                if (roleSelect) roleSelect.classList.remove('hidden');
+                if (submitBtn) submitBtn.innerText = "Register New Account";
+            }
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const roleInput = document.getElementById('authRoleInput');
+            const selectedRole = roleInput ? roleInput.value : 'Buyer';
+            
+            const passwordField = document.getElementById('passwordFieldGroup');
+            const otpField = document.getElementById('otpFieldGroup');
+
+            if (otpField && otpField.classList.contains('hidden')) {
+                otpField.classList.remove('hidden');
+                if (passwordField) passwordField.classList.add('hidden');
+                showSystemMessage("MFA Triggered: Verification OTP sent to primary register.", "success");
+            } else {
+                showSystemMessage(`Logged in successfully as verified ${selectedRole}!`, "success");
+                
+                const authNavBtn = document.getElementById('authNavBtn');
+                if (authNavBtn) {
+                    authNavBtn.innerHTML = `<i class="fa-solid fa-chart-line"></i> Dashboard`;
+                    authNavBtn.onclick = () => showSection('dashboard');
+                }
+                const mobileAuthNavBtn = document.getElementById('mobileAuthNavBtn');
+                if (mobileAuthNavBtn) {
+                    mobileAuthNavBtn.innerHTML = `<i class="fa-solid fa-chart-line"></i> Dashboard`;
+                    mobileAuthNavBtn.onclick = () => { showSection('dashboard'); toggleMobileMenu(); };
+                }
+
+                switchDashboardPersona(selectedRole);
+                showSection('dashboard');
+
+                if (otpField) otpField.classList.add('hidden');
+                if (passwordField) passwordField.classList.remove('hidden');
+                const form = document.getElementById('authForm');
+                if (form) form.reset();
+            }
+        }
+
+        function switchDashboardPersona(roleName) {
+            activeDashboardRole = roleName;
+            const dashboardText = document.getElementById('dashboardActiveRoleText');
+            if (dashboardText) dashboardText.innerText = roleName;
+
+            const roles = ['Buyer', 'Owner', 'Agent', 'Admin'];
+            roles.forEach(r => {
+                const btn = document.getElementById(`role-btn-${r}`);
+                if (btn) {
+                    if (r === roleName) {
+                        btn.className = "px-3 py-1.5 rounded font-extrabold transition bg-white text-alibaba-blue shadow-xs";
+                    } else {
+                        btn.className = "px-3 py-1.5 rounded font-extrabold transition text-gray-500 hover:text-alibaba-blue";
+                    }
+                }
+                const perspectiveEl = document.getElementById(`perspective-${r}`);
+                if (perspectiveEl) perspectiveEl.classList.add('hidden');
+            });
+
+            const activePersp = document.getElementById(`perspective-${roleName}`);
+            if (activePersp) activePersp.classList.remove('hidden');
+        }
+
+        function handleCreateListingSim(event) {
+            event.preventDefault();
+            const catEl = document.getElementById('newCategorySelect');
+            const titleEl = document.getElementById('newTitleInput');
+            const condEl = document.getElementById('newConditionInput');
+            const locEl = document.getElementById('newLocationInput');
+            const priceEl = document.getElementById('newPriceInput');
+
+            const cat = catEl ? catEl.value : 'Property';
+            const title = titleEl ? titleEl.value : 'Unnamed Asset';
+            const condition = condEl && condEl.value ? condEl.value : "Good";
+            const loc = locEl ? locEl.value : 'Addis Ababa';
+            const price = priceEl ? parseFloat(priceEl.value) : 1000;
+
+            let newImg = "https://images.unsplash.com/photo-1581094288338-2314dddb7eed?auto=format&fit=crop&w=500&q=80";
+            if (cat === 'Property') newImg = "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=500&q=80";
+            else if (cat === 'Equipment') newImg = "https://images.unsplash.com/photo-1579829366248-204fe8413f31?auto=format&fit=crop&w=500&q=80";
+
+            const newBedroomsVal = document.getElementById('newBedrooms') ? parseInt(document.getElementById('newBedrooms').value) : 2;
+            const newBathroomsVal = document.getElementById('newBathrooms') ? parseInt(document.getElementById('newBathrooms').value) : 2;
+
+            const newObj = {
+                id: originalInventory.length + 1,
+                category: cat,
+                title: title,
+                condition: condition,
+                price: price,
+                location: loc,
+                image: newImg,
+                verified: false,
+                owner: "Your Company Sub-Tenant",
+                details: {
+                    type: cat === 'Property' ? (document.getElementById('newPropertyType') ? document.getElementById('newPropertyType').value : 'Apartment') : '',
+                    bedrooms: cat === 'Property' ? newBedroomsVal : 0,
+                    bathrooms: cat === 'Property' ? newBathroomsVal : 0,
+                    parking: cat === 'Property' ? (document.getElementById('newParking') ? parseInt(document.getElementById('newParking').value) : 1) : 0,
+                    machineType: cat === 'Equipment' ? "Utility Machinery" : "",
+                    manufacturer: "Enterprise Factory",
+                    year: 2024,
+                    description: "Highly trusted listing cleared for immediate investment."
+                }
+            };
+
+            originalInventory.unshift(newObj);
+            renderMarketplaceGrid(originalInventory);
+            showSystemMessage("Successfully created pending listing! Admin review triggered.", "success");
+            showSection('marketplace');
+        }
+
+        function toggleFormFields(categoryVal) {
+            const propSpec = document.getElementById('propertySpecGroup');
+            if (propSpec) {
+                if (categoryVal === 'Property') {
+                    propSpec.classList.remove('hidden');
+                } else {
+                    propSpec.classList.add('hidden');
+                }
+            }
+        }
+
+        function acceptBuyerDealSim(dealName, price) {
+            showSystemMessage(`Deal Approved for: ${dealName} at $${price.toLocaleString()}! Escrow setup underway.`, "success");
+        }
+
+        function approveCompany(companyName) {
+            showSystemMessage(`Company: "${companyName}" verified and state-cleared successfully!`, "success");
+        }
+
+        function toggleSystemSetting(settingId) {
+            const el = document.getElementById(`setting-${settingId}`);
+            if (!el) return;
+            if (el.innerText === 'OFF') {
+                el.innerText = 'ON';
+                el.className = 'text-green-600';
+            } else if (el.innerText === 'OPEN') {
+                el.innerText = 'CLOSED';
+                el.className = 'text-red-600';
+            } else if (el.innerText === 'CLOSED') {
+                el.innerText = 'OPEN';
+                el.className = 'text-green-600';
+            } else if (el.innerText === 'ON') {
+                el.innerText = 'OFF';
+                el.className = 'text-red-600';
+            } else if (el.innerText === 'ENFORCED') {
+                el.innerText = 'DISABLED';
+                el.className = 'text-red-600';
+            } else {
+                el.innerText = 'ENFORCED';
+                el.className = 'text-green-600';
+            }
+            showSystemMessage(`System configuration setting updated: ${settingId}`);
+        }
+
+        function showSystemMessage(text, type = "info") {
+            const box = document.getElementById('systemMessageBox');
+            const icon = document.getElementById('messageBoxIcon');
+            const txt = document.getElementById('systemMessageText');
+            if (!box || !icon || !txt) return;
+
+            txt.innerText = text;
+            if (type === 'success') {
+                icon.className = "fa-solid fa-circle-check text-green-400";
+                box.className = "fixed top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl z-50 text-xs font-bold flex items-center gap-3 border border-green-800";
+            } else {
+                icon.className = "fa-solid fa-circle-info text-blue-400";
+                box.className = "fixed top-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl z-50 text-xs font-bold flex items-center gap-3 border border-gray-700";
+            }
+
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3500);
+        }
+
+        function toggleNotificationPanel() {
+            const panel = document.getElementById('notificationPanel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        function triggerPasswordRecovery() {
+            showSystemMessage("Password recovery codes requested. Check your verified email/SMS inbox.");
+        }
+
+        function simulateThirdPartyAuth(platformName) {
+            showSystemMessage(`Authenticating securely via ${platformName}...`);
+        }
+
+        function viewAssetDetails(assetId) {
+            const asset = originalInventory.find(i => i.id === assetId);
+            if (!asset) return;
+
+            currentViewingAsset = asset;
+            activeDetailTab = 'overview'; 
+
+            const catBadge = document.getElementById('detailModalCategoryBadge');
+            const headTitle = document.getElementById('detailModalHeaderTitle');
+            const ownerName = document.getElementById('detailModalOwnerName');
+
+            if (catBadge) catBadge.innerText = asset.category;
+            if (headTitle) headTitle.innerText = asset.title;
+            if (ownerName) ownerName.innerText = asset.owner;
+
+            const chatBtn = document.getElementById('detailModalChatBtn');
+            const quoteBtn = document.getElementById('detailModalQuoteBtn');
+            const actionBtn = document.getElementById('detailModalActionBtn');
+
+            if (chatBtn) chatBtn.onclick = () => { closeDetailModal(); toggleChatWidget(asset.title); };
+            if (quoteBtn) quoteBtn.onclick = () => { closeDetailModal(); requestQuotationDirect(asset.title); };
+            if (actionBtn) actionBtn.onclick = () => { closeDetailModal(); simulatePaymentFlow(asset.title, asset.price); };
+
+            renderDetailTabs();
+
+            const savedList = getSavedFavorites();
+            const isFav = savedList.includes(asset.id);
+            const favIcon = document.getElementById('favoriteIcon');
+            if (favIcon) {
+                if (isFav) {
+                    favIcon.className = "fa-solid fa-heart text-red-500 text-base";
+                } else {
+                    favIcon.className = "fa-regular fa-heart text-base";
+                }
+            }
+
+            const modal = document.getElementById('detailModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function renderDetailTabs() {
+            const asset = currentViewingAsset;
+            if (!asset) return;
+
+            const modalBody = document.getElementById('detailModalBody');
+            if (!modalBody) return;
+
+            const convertedPrice = (asset.price * currencyRate).toLocaleString(undefined, { maximumFractionDigits: 0 });
+
+            let headerCardHTML = `
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6">
+                    <div class="w-full md:w-80 h-52 bg-gray-100 rounded-xl overflow-hidden flex-none relative">
+                        <img src="${asset.image}" alt="${asset.title}" class="object-cover w-full h-full">
+                        <span class="absolute bottom-2 left-2 bg-alibaba-orange text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">
+                            Verified Condition: ${asset.condition}
+                        </span>
+                    </div>
+                    <div class="flex-1 space-y-3">
+                        <span class="text-xs font-bold text-alibaba-orange tracking-wider uppercase">${asset.category} Asset Desk</span>
+                        <h2 class="text-2xl font-black text-alibaba-blue leading-tight">${asset.title}</h2>
+                        <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <i class="fa-solid fa-location-dot text-alibaba-orange"></i> <span>${asset.location}</span>
+                            <span>•</span>
+                            <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 rounded">ID Clearance Passed</span>
+                        </div>
+                        <div class="text-2xl font-black text-alibaba-orange">
+                            ${currencySymbol}${convertedPrice}
+                            ${asset.category === 'Services' ? '<span class="text-xs text-gray-400 font-normal"> / project hour</span>' : ''}
+                        </div>
+                        <p class="text-xs text-gray-500 leading-relaxed">${asset.details.description || 'Highly trusted listing cleared for immediate investment.'}</p>
+                    </div>
+                </div>
+            `;
+
+            let navigationBarHTML = `
+                <div class="flex border-b border-gray-200 bg-white rounded-xl p-1 shadow-sm mt-4">
+                    <button onclick="setDetailTab('overview')" class="flex-1 py-2.5 text-xs font-bold rounded-lg transition ${activeDetailTab === 'overview' ? 'bg-alibaba-blue text-white' : 'text-gray-500 hover:text-alibaba-blue'}">
+                        Overview Spec
+                    </button>
+                    <button onclick="setDetailTab('tech')" class="flex-1 py-2.5 text-xs font-bold rounded-lg transition ${activeDetailTab === 'tech' ? 'bg-alibaba-blue text-white' : 'text-gray-500 hover:text-alibaba-blue'}">
+                        Technical Specs & Docs
+                    </button>
+                    <button onclick="setDetailTab('extra')" class="flex-1 py-2.5 text-xs font-bold rounded-lg transition ${activeDetailTab === 'extra' ? 'bg-alibaba-blue text-white' : 'text-gray-500 hover:text-alibaba-blue'}">
+                        ${asset.category === 'Property' ? 'Amenities & Maps' : asset.category === 'Equipment' ? 'Maintenance History' : 'Availability & Portfolio'}
+                    </button>
+                </div>
+            `;
+
+            let tabContentHTML = '';
+
+            if (activeDetailTab === 'overview') {
+                if (asset.category === 'Property') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Property Overview</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Property Type</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.type || 'Residential'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Covered Area</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.area || 'N/A'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Bedrooms</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.bedrooms || '0'} Bed</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Bathrooms</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.bathrooms || '0'} Bath</strong>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (asset.category === 'Equipment') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Machinery Core Parameters</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Machine Type</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.machineType || 'Heavy Equipment'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Manufacturer</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.manufacturer || 'N/A'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Model Series</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.model || 'N/A'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Year of Manuf.</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.year || 'N/A'}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (asset.category === 'Services') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Professional Service Profile</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Service Class</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.serviceName || 'Consultancy'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Sector Category</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.category || 'Services'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Field Experience</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.experience || 'N/A'}</strong>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <span class="text-gray-400 block">Standard Rate</span>
+                                    <strong class="text-slate-800 text-sm">${asset.details.pricing || 'N/A'}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else if (activeDetailTab === 'tech') {
+                if (asset.category === 'Property') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Regulatory Ownership & Deeds Verification</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-2.5 bg-green-50 rounded border border-green-200">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-file-shield text-green-600 text-lg"></i>
+                                        <div>
+                                            <p class="font-bold text-gray-800">Verified Ownership Deed Certificate</p>
+                                            <p class="text-gray-500 text-[10px]">Registry Audit Status: Cleared on Land Ledger</p>
+                                        </div>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold uppercase text-[9px]"><i class="fa-solid fa-check"></i> Cleared</span>
+                                </div>
+                                <div class="p-3 bg-slate-50 rounded border space-y-2">
+                                    <p class="font-bold text-gray-700">Deeds Metadata Detail:</p>
+                                    <p class="text-gray-600">${asset.details.documents || 'Verified Registry Deeds Available in Portal'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (asset.category === 'Equipment') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Mechanical Specification Logs</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-3 bg-gray-50 rounded border space-y-1.5">
+                                    <p class="font-bold text-gray-700"><i class="fa-solid fa-gauge text-alibaba-orange"></i> Engine & Operational Hours</p>
+                                    <p class="text-gray-600">Engine model: <strong>${asset.details.engine || 'Standard Diesel'}</strong></p>
+                                    <p class="text-gray-600">Total Run Clock: <strong>${asset.details.hours || '0'} Operational Hours</strong></p>
+                                    <p class="text-gray-600">Serial Code: <strong>${asset.details.serialNumber || 'N/A'}</strong></p>
+                                </div>
+                                <div class="p-3 bg-gray-50 rounded border space-y-1.5">
+                                    <p class="font-bold text-gray-700"><i class="fa-solid fa-file-contract text-alibaba-orange"></i> Mechanical Clearances</p>
+                                    <p class="text-gray-600">Hydraulic Assembly: <strong>${asset.details.hydraulic || 'OEM Standard'}</strong></p>
+                                    <p class="text-gray-600">Survey Inspection: <span class="bg-blue-100 text-blue-800 font-bold px-1.5 py-0.5 rounded text-[10px]">${asset.details.inspection || 'Passed'}</span></p>
+                                    <p class="text-gray-600">Warranty Term: <strong>${asset.details.warranty || 'None'}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (asset.category === 'Services') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Credentials & Certifications</h4>
+                            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-certificate text-emerald-600 text-xl"></i>
+                                    <p class="font-bold text-emerald-950 text-sm">Professional Board Verification</p>
+                                </div>
+                                <p class="text-emerald-900">${asset.details.certificates || 'Verified Credentials registered on local ministries lists.'}</p>
+                                <p class="text-emerald-800 text-[10px]">Associated Skills: ${asset.details.skills || 'Engineering consult'}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else if (activeDetailTab === 'extra') {
+                if (asset.category === 'Property') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Amenities & Spatial Geolocation Maps</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <p class="font-bold text-gray-700"><i class="fa-solid fa-circle-nodes text-alibaba-orange"></i> Features & Comforts:</p>
+                                    <p class="text-gray-600 leading-relaxed">${asset.details.amenities || 'Standard fixtures'}</p>
+                                    <p class="font-bold text-gray-700 mt-3"><i class="fa-solid fa-compass text-alibaba-orange"></i> GPS Coordinates:</p>
+                                    <span class="bg-slate-100 text-slate-800 font-mono px-2 py-1 rounded inline-block text-[11px] font-bold"><i class="fa-solid fa-map-location"></i> ${asset.details.gps || '0.000° N, 0.000° E'}</span>
+                                    <p class="font-bold text-gray-700 mt-3"><i class="fa-solid fa-tree text-alibaba-orange"></i> Nearby Places:</p>
+                                    <p class="text-gray-600">${asset.details.nearby || 'Embassies, major shopping hubs'}</p>
+                                </div>
+                                <div class="bg-gray-100 rounded-xl overflow-hidden h-44 border flex items-center justify-center relative">
+                                    <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://placehold.co/400x300/e2e8f0/475569?text=GPS+Map+Feed');"></div>
+                                    <span class="relative bg-alibaba-blue text-white font-extrabold text-[10px] px-3 py-1.5 rounded-full shadow-lg">
+                                        <i class="fa-solid fa-crosshairs text-alibaba-orange"></i> Map Integration Active
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (asset.category === 'Equipment') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Machinery Attachments & Maintenance Cycles</h4>
+                            <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 space-y-2 text-amber-950">
+                                <p class="font-bold"><i class="fa-solid fa-screwdriver-wrench text-amber-600"></i> Service & Overhaul Logs:</p>
+                                <p class="text-gray-600">${asset.details.maintenance || 'No major issues tracked. Periodic oil changes.'}</p>
+                                <p class="font-bold mt-3"><i class="fa-solid fa-link text-amber-600"></i> Included Auxiliary Attachments:</p>
+                                <p class="text-gray-600">${asset.details.attachments || 'Default factory chassis assembly only.'}</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (asset.category === 'Services') {
+                    tabContentHTML = `
+                        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm mt-4 space-y-4 text-xs">
+                            <h4 class="font-extrabold text-alibaba-blue text-sm">Working Hours & Coverage Areas</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <p class="font-bold text-gray-700">Availability Calendars:</p>
+                                    <p class="text-gray-600">${asset.details.availability || 'Accepting reservations immediately.'}</p>
+                                    <p class="font-bold">Standard Office Hours:</p>
+                                    <p class="text-gray-600">${asset.details.workingHours || '09:00 AM - 05:00 PM'}</p>
+                                    <p class="font-bold">Emergency Intervention Check:</p>
+                                    <span class="bg-red-100 text-red-800 font-bold px-2 py-0.5 rounded text-[10px]">${asset.details.emergency || 'Emergency Service Not Configured'}</span>
+                                </div>
+                                <div class="space-y-2 bg-gray-50 p-4 rounded-xl border">
+                                    <p class="font-bold text-slate-800">Logistics & Coverage Areas:</p>
+                                    <p class="text-gray-600">${asset.details.coverageArea || 'National Coverage Only'}</p>
+                                    <p class="font-bold mt-2">Historical Blueprints / Portfolio:</p>
+                                    <p class="text-gray-600">${asset.details.portfolio || 'Verified blueprints available upon negotiation NDA checkoff.'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            modalBody.innerHTML = headerCardHTML + navigationBarHTML + tabContentHTML;
+        }
+
+        function setDetailTab(tabId) {
+            activeDetailTab = tabId;
+            renderDetailTabs();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            if (modal) modal.classList.add('hidden');
+            currentViewingAsset = null;
+        }
+
+        function toggleFavoriteCurrent() {
+            if (!currentViewingAsset) return;
+            const assetId = currentViewingAsset.id;
+            const savedList = saveFavorite(assetId);
+
+            const isFav = savedList.includes(assetId);
+            const favIcon = document.getElementById('favoriteIcon');
+            if (favIcon) {
+                if (isFav) {
+                    favIcon.className = "fa-solid fa-heart text-red-500 text-base";
+                } else {
+                    favIcon.className = "fa-regular fa-heart text-base";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
